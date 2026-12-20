@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ARCHIMATH — бета</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; }
+  #app { display: flex; height: 100%; }
+  #canvasWrap { flex: 1; position: relative; touch-action: none; }
+  canvas { display: block; width: 100%; height: 100%; background: #0f172a; }
+  #panel {
+    width: 280px; background: #1e293b; color: #e2e8f0; padding: 12px;
+    display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
+  } 
+  #panel h1 { font-size: 16px; margin: 0 0 4px; color: #38bdf8; }
+  #panel p { font-size: 12px; margin: 0; color: #94a3b8; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  button {
+    flex: 1; min-height: 44px; padding: 8px; border: none; border-radius: 8px;
+    background: #334155; color: #e2e8f0; font-size: 13px; cursor: pointer;
+  }
+  button.active { background: #38bdf8; color: #0f172a; font-weight: 600; }
+  button.primary { background: #22c55e; color: #0f172a; font-weight: 600; }
+  button.danger { background: #ef4444; color: #fff; }
+  input[type=number] { width: 100%; min-height: 40px; padding: 6px; border-radius: 8px;
+    border: 1px solid #475569; background: #0f172a; color: #e2e8f0; font-size: 14px; }
+  label { font-size: 12px; color: #94a3b8; display: block; margin-bottom: 2px; }
+  #msg { font-size: 12px; color: #fbbf24; min-height: 16px; }
+  #legend { position: absolute; left: 8px; bottom: 8px; font-size: 11px; color: #cbd5e1;
+    background: rgba(15,23,42,.7); padding: 6px 8px; border-radius: 8px; }
+  @media (max-width: 768px) {
+    #app { flex-direction: column; }
+    #panel { width: 100%; height: 45%; order: 2; }
+    #canvasWrap { order: 1; height: 55%; }
+    #legend { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="canvasWrap">
+    <canvas id="c"></canvas>
+    <div id="legend">Синий — растяжение · Красный — сжатие · Жёлтый — перегруз</div>
+  </div>
+  <div id="panel">
+    <h1>ARCHIMATH</h1>
+    <p>Ставьте узлы, соединяйте стержнями, задайте опоры и нагрузку.</p>
+
+    <div class="row">
+      <button id="modeNode" class="active">Узел</button>
+      <button id="modeMember">Стержень</button>
+      <button id="modeSupport">Опора</button>
+      <button id="modeLoad">Нагрузка</button>
+    </div>
+
+    <div>
+      <label>Нагрузка (кН, вниз) на выбранном узле</label>
+      <input id="loadVal" type="number" value="10" step="1">
+      <button id="applyLoad" style="margin-top:6px;width:100%">Применить к узлу</button>
+    </div>
+
+    <div class="row">
+      <button id="calc" class="primary">Рассчитать</button>
+      <button id="clear" class="danger">Очистить</button>
+    </div>
+    <div id="msg"></div>
+    <p id="hint">Подсказка: сначала 2 опоры (крайние узлы), затем стержни и нагрузка.</p>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const msg = document.getElementById('msg');
+
+let nodes = [];      // {x,y, support:false, load:0, fx, fy}
+let members = [];    // {a,b, force:0, stress:0}
+let mode = 'node';
+let selectedNode = null;
+let pendingMemberStart = null;
+
+// --- адаптация под экран ---
+function resize() {
+  const wrap = document.getElementById('canvasWrap');
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = wrap.clientWidth * dpr;
+  canvas.height = wrap.clientHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+window.addEventListener('resize', resize);
+
+// --- координаты ---
+function getPos(e) {
+  const r = canvas.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  return { x: t.clientX - r.left, y: t.clientY - r.top };
+}
+
+function findNode(p) {
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    if (Math.hypot(n.x - p.x, n.y - p.y) < 22) return i;
+  }
+  return -1;
+}
+
+// --- взаимодействие ---
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  const p = getPos(e);
+  const idx = findNode(p);
+
+  if (mode === 'node') {
+    if (idx === -1) nodes.push({ x: p.x, y: p.y, support: false, load: 0, fx: 0, fy: 0 });
+  } else if (mode === 'member') {
+    if (idx !== -1) {
+      if (pendingMemberStart === null) pendingMemberStart = idx;
+      else if (pendingMemberStart !== idx) {
+        if (!members.some(m => (m.a===pendingMemberStart&&m.b===idx)||(m.a===idx&&m.b===pendingMemberStart)))
+          members.push({ a: pendingMemberStart, b: idx, force: 0, stress: 0 });
+        pendingMemberStart = null;
+      }
+    }
+  } else if (mode === 'support' && idx !== -1) {
+    nodes[idx].support = !nodes[idx].support;
+  } else if (mode === 'load' && idx !== -1) {
+    selectedNode = idx;
+  }
+  draw();
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (mode === 'member' && pendingMemberStart !== null) {
+    draw(getPos(e));
+  }
+});
+
+// --- расчёт методом вырезания узлов ---
+function solve() {
+  msg.textContent = '';
+  const n = nodes.length;
+  if (n < 2) { msg.textContent = 'Нужно минимум 2 узла'; return; }
+
+  nodes.forEach(nd => { nd.fx = 0; nd.fy = 0; });
+  members.forEach(m => { m.force = 0; m.stress = 0; });
+
+  // неизвестные: усилия в стержнях + реакции опор
+  // для простоты: каждая опора даёт 2 реакции (Rx,Ry)
+  const unknowns = members.length + nodes.filter(nd=>nd.support).length * 2;
+  const eqs = n * 2;
+  if (unknowns < eqs) { msg.textContent = 'Система статически определима? Не хватает стержней/опор'; }
+
+  // матрица A (eqs x unknowns), вектор b
+  const A = Array.from({length: eqs}, () => new Array(unknowns).fill(0));
+  const b = new Array(eqs).fill(0);
+
+  // столбцы стержней
+  members.forEach((m, ci) => {
+    const a = nodes[m.a], bb = nodes[m.b];
+    const dx = bb.x - a.x, dy = bb.y - a.y;
+    const L = Math.hypot(dx, dy) || 1;
+    const ux = dx / L, uy = dy / L;
+    // узел a: +u, узел b: -u (растяжение положительно)
+    A[a_idx_placeholder = m.a*2][ci] += ux;
+    A[m.a*2+1][ci] += uy;
+    A[m.b*2][ci] -= ux;
+    A[m.b*2+1][ci] -= uy;
+  });
+
+  // столбцы реакций
+  let col = members.length;
+  nodes.forEach((nd, i) => {
+    if (nd.support) {
+      A[i*2][col] = 1; // Rx
+      A[i*2+1][col+1] = 1; // Ry
+      col += 2;
+    }
+    // нагрузка (вниз)
+    b[i*2+1] -= nd.load;
+  });
+
+  // решение МНК (нормальные уравнения) — для беты
+  const sol = solveLeastSquares(A, b);
+  if (!sol) { msg.textContent = 'Не удалось решить (вырожденная система)'; return; }
+
+  members.forEach((m, i) => { m.force = sol[i]; });
+
+  // проверка напряжений (условно: предельное усилие 50 кН)
+  const limit = 50;
+  members.forEach(m => { m.stress = Math.abs(m.force) / limit; });
+
+  const over = members.some(m => m.stress > 1);
+  msg.textContent = over ? '⚠ Есть перегруженные стержни!' : '✓ Конструкция устойчива';
+  draw();
+}
+
+// Решение МНК через нормальные уравнения (A^T A) x = A^T b
+function solveLeastSquares(A, b) {
+  const rows = A.length, cols = A[0].length;
+  const AtA = Array.from({length: cols}, () => new Array(cols).fill(0));
+  const Atb = new Array(cols).fill(0);
+  for (let i = 0; i < rows; i++) {
+    for (let j = 0; j < cols; j++) {
+      Atb[j] += A[i][j] * b[i];
+      for (let k = 0; k < cols; k++) AtA[j][k] += A[i][j] * A[i][k];
+    }
+  }
+  // гаусс с частичным выбором
+  for (let i = 0; i < cols; i++) {
+    let max = i;
+    for (let r = i+1; r < cols; r++) if (Math.abs(AtA[r][i]) > Math.abs(AtA[max][i])) max = r;
+    [AtA[i], AtA[max]] = [AtA[max], AtA[i]];
+    [Atb[i], Atb[max]] = [Atb[max], Atb[i]];
+    if (Math.abs(AtA[i][i]) < 1e-9) return null;
+    for (let r = i+1; r < cols; r++) {
+      const f = AtA[r][i] / AtA[i][i];
+      for (let c = i; c < cols; c++) AtA[r][c] -= f * AtA[i][c];
+      Atb[r] -= f * Atb[i];
+    }
+  }
+  const x = new Array(cols).fill(0);
+  for (let i = cols-1; i >= 0; i--) {
+    let s = Atb[i];
+    for (let j = i+1; j < cols; j++) s -= AtA[i][j] * x[j];
+    x[i] = s / AtA[i][i];
+  }
+  return x;
+}
+
+// --- отрисовка ---
+function draw(mousePos) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // стержни
+  members.forEach(m => {
+    const a = nodes[m.a], b = nodes[m.b];
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    if (m.force === 0) ctx.strokeStyle = '#64748b';
+    else if (m.stress > 1) ctx.strokeStyle = '#facc15';
+    else if (m.force > 0) ctx.strokeStyle = '#3b82f6'; // растяжение
+    else ctx.strokeStyle = '#ef4444'; // сжатие
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  });
+
+  // предпросмотр стержня
+  if (mode === 'member' && pendingMemberStart !== null && mousePos) {
+    const a = nodes[pendingMemberStart];
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mousePos.x, mousePos.y);
+    ctx.strokeStyle = '#38bdf8'; ctx.setLineDash([6,6]); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // узлы
+  nodes.forEach((nd, i) => {
+    ctx.beginPath();
+    ctx.arc(nd.x, nd.y, 10, 0, Math.PI*2);
+    ctx.fillStyle = nd.support ? '#22c55e' : (i === selectedNode ? '#38bdf8' : '#e2e8f0');
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+
+    // нагрузка
+    if (nd.load > 0) {
+      ctx.beginPath();
+      ctx.moveTo(nd.x, nd.y - 30); ctx.lineTo(nd.x, nd.y - 12);
+      ctx.strokeStyle = '#f97316'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(nd.x - 5, nd.y - 18); ctx.lineTo(nd.x, nd.y - 12); ctx.lineTo(nd.x + 5, nd.y - 18);
+      ctx.stroke();
+      ctx.fillStyle = '#f97316'; ctx.font = '12px sans-serif';
+      ctx.fillText(nd.load + ' кН', nd.x + 8, nd.y - 20);
+    }
+  });
+
+  // реакции в тексте (для наглядности)
+  ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+  ctx.fillText('Узлов: ' + nodes.length + ' · Стержней: ' + members.length, 12, 20);
+}
+
+// --- переключатель режимов --- 
+function setMode(m) {
+  mode = m;
+  pendingMemberStart = null;
+  ['node','member','support','load'].forEach(id => {
+    document.getElementById('mode'+id[0].toUpperCase()+id.slice(1)).classList.toggle('active', id === m);
+  });
+}
+document.getElementById('modeNode').onclick = () => setMode('node');
+document.getElementById('modeMember').onclick = () => setMode('member');
+document.getElementById('modeSupport').onclick = () => setMode('support');
+document.getElementById('modeLoad').onclick = () => setMode('load');
+
+document.getElementById('applyLoad').onclick = () => {
+  if (selectedNode === null) { msg.textContent = 'Сначала выберите узел в режиме «Нагрузка»'; return; }
+  nodes[selectedNode].load = parseFloat(document.getElementById('loadVal').value) || 0;
+  draw();
+};
+
+document.getElementById('calc').onclick = solve;
+document.getElementById('clear').onclick = () => {
+  nodes = []; members = []; selectedNode = null; pendingMemberStart = null;
+  msg.textContent = ''; draw();
+};
+
+resize();
+</script>
+</body>
+</html>
+
