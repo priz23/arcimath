@@ -8,7 +8,6 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
 
-  /* --- обложка --- */
   #cover {
     position: fixed; inset: 0; z-index: 50;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -37,7 +36,6 @@
   .saved-item button.open { background: #38bdf8; color: #0f172a; font-weight: 600; }
   .saved-item button.del { background: #ef4444; color: #fff; }
 
-  /* --- редактор --- */
   #app { display: flex; height: 100%; }
   #canvasWrap { flex: 1; position: relative; touch-action: none; }
   canvas { display: block; width: 100%; height: 100%; background: #0f172a; }
@@ -78,20 +76,16 @@
 </head>
 <body>
 
-<!-- ================= ОБЛОЖКА ================= -->
 <div id="cover">
   <h1>ARCHIMATH 3D</h1>
   <p>Строй. Считай. Не падай.</p>
-
   <div class="cover-actions">
     <button id="newProject" class="primary">➕ Создать новую конструкцию</button>
     <button id="lowGfxCover" class="small">⚙ Уменьшить графику (для слабых устройств)</button>
   </div>
-
   <div class="saved-list" id="savedList"></div>
 </div>
 
-<!-- ================= РЕДАКТОР ================= -->
 <div id="app" class="hidden">
   <div id="canvasWrap">
     <div id="legend">
@@ -175,10 +169,8 @@ const msg = document.getElementById('msg');
 const cover = document.getElementById('cover');
 const appEl = document.getElementById('app');
 
-// ---------------- настройки графики ----------------
 let lowGraphics = localStorage.getItem('archimath_lowgfx') === '1';
 
-// ---------------- сцена ----------------
 const wrap = document.getElementById('canvasWrap');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0f172a);
@@ -191,35 +183,22 @@ const renderer = new THREE.WebGLRenderer({
   powerPreference: lowGraphics ? 'low-power' : 'high-performance'
 });
 renderer.setSize(wrap.clientWidth, wrap.clientHeight);
-applyGraphics();
-
-function applyGraphics() {
-  renderer.setPixelRatio(lowGraphics ? Math.min(window.devicePixelRatio, 1) : Math.min(window.devicePixelRatio, 2));
-  document.getElementById('lowGfx').classList.toggle('active', lowGraphics);
-  document.getElementById('lowGfxCover').classList.toggle('active', lowGraphics);
-  document.getElementById('lowGfx').textContent = lowGraphics ? '⚙ Графика: низкая' : '⚙ Графика: обычная';
-  document.getElementById('lowGfxCover').textContent = lowGraphics ? '⚙ Графика: низкая (вкл)' : '⚙ Уменьшить графику (для слабых устройств)';
-}
 wrap.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.target.set(0, 2, 0);
+controls.enabled = false;
 
-scene.add(new THREE.AmbientLight(0xffffff, lowGraphics ? 0.9 : 0.6));
-if (!lowGraphics) {
-  const dir = new THREE.DirectionalLight(0xffffff, 1.2);
-  dir.position.set(10, 20, 10); scene.add(dir);
-  const dir2 = new THREE.DirectionalLight(0x88aaff, 0.5);
-  dir2.position.set(-10, -5, -10); scene.add(dir2);
-}
+scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+const dir = new THREE.DirectionalLight(0xffffff, 1.1);
+dir.position.set(10, 20, 10); scene.add(dir);
 
-const grid = new THREE.GridHelper(40, lowGraphics ? 20 : 40, 0x334155, 0x1e293b);
+const grid = new THREE.GridHelper(40, 40, 0x334155, 0x1e293b);
 scene.add(grid);
 scene.add(new THREE.AxesHelper(4));
 
-// ---------------- плоскость ----------------
 let planeHelper = null;
 let planeType = 'ground';
 
@@ -236,24 +215,20 @@ function updatePlaneHelper() {
   if (planeType === 'ground') planeHelper.rotation.x = -Math.PI / 2;
   else if (planeType === 'x') planeHelper.rotation.y = Math.PI / 2;
   scene.add(planeHelper);
-
   document.getElementById('planeBadge').textContent =
     planeType === 'ground' ? 'Сейчас: пол y=0' :
     planeType === 'x' ? 'Сейчас: стена X=0' : 'Сейчас: стена Z=0';
 }
 
-// ---------------- данные ----------------
 let nodes = [];
 let members = [];
 let mode = 'node';
 let selectedNode = null;
 let pendingStart = null;
 let nodeMeshes = [];
-
 const structureGroup = new THREE.Group();
 scene.add(structureGroup);
 
-// ---------------- адаптация ----------------
 function resize() {
   const w = wrap.clientWidth, h = wrap.clientHeight;
   camera.aspect = w / h;
@@ -262,7 +237,6 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 
-// ---------------- создание объектов ----------------
 function createNodeMesh(node, index) {
   const seg = lowGraphics ? 8 : 20;
   const geo = new THREE.SphereGeometry(0.35, seg, seg);
@@ -315,7 +289,6 @@ function updateMemberColors() {
   });
 }
 
-// ---------------- рейкаст ----------------
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
@@ -324,10 +297,8 @@ function onPointerDown(e) {
   const rect = renderer.domElement.getBoundingClientRect();
   pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
   raycaster.setFromCamera(pointer, camera);
   const hits = raycaster.intersectObjects(nodeMeshes);
-
   if (mode === 'orbit') return;
 
   if (hits.length > 0) {
@@ -360,7 +331,6 @@ function onPointerDown(e) {
     if (planeType === 'ground') plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     else if (planeType === 'x') plane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
     else plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-
     const point = new THREE.Vector3();
     if (raycaster.ray.intersectPlane(plane, point)) {
       const snap = 0.5;
@@ -370,27 +340,21 @@ function onPointerDown(e) {
       if (planeType === 'ground') point.y = 0;
       if (planeType === 'x') point.x = 0;
       if (planeType === 'z') point.z = 0;
-
       nodes.push({ pos: point, support: 0, load: new THREE.Vector3() });
       rebuildScene();
     }
   }
 }
-
 renderer.domElement.addEventListener('pointerdown', onPointerDown);
 
-// ---------------- расчёт МНК ----------------
 function solve() {
   msg.textContent = '';
   if (nodes.length < 2) { msg.textContent = 'Нужно минимум 2 узла'; return; }
-
   members.forEach(m => { m.force = 0; m.stress = 0; });
-
   const n = nodes.length;
   const eqs = n * 3;
   const supportReactions = nodes.reduce((s, nd) => s + (nd.support === 1 ? 3 : nd.support === 2 ? 1 : 0), 0);
   const unknowns = members.length + supportReactions;
-
   const A = Array.from({length: eqs}, () => new Array(unknowns).fill(0));
   const b = new Array(eqs).fill(0);
 
@@ -417,14 +381,11 @@ function solve() {
 
   const sol = solveLeastSquares(A, b);
   if (!sol) { msg.textContent = 'Система вырождена'; return; }
-
   members.forEach((m, i) => { m.force = sol[i]; });
   const limit = 50;
   members.forEach(m => { m.stress = Math.abs(m.force) / limit; });
-
   updateMemberColors();
-  const over = members.some(m => m.stress > 1);
-  msg.textContent = over ? '⚠ Перегрузка!' : '✓ Конструкция устойчива';
+  msg.textContent = members.some(m => m.stress > 1) ? '⚠ Перегрузка!' : '✓ Конструкция устойчива';
   checkTasks();
 }
 
@@ -459,7 +420,6 @@ function solveLeastSquares(A, b) {
   return x;
 }
 
-// ---------------- режимы ----------------
 function setMode(m) {
   mode = m; pendingStart = null;
   ['node','member','support','load','delete','orbit'].forEach(id => {
@@ -503,7 +463,6 @@ document.getElementById('clearLoad').onclick = () => {
 };
 document.getElementById('calc').onclick = solve;
 
-// ---------------- сохранение (несколько проектов) ----------------
 function serialize() {
   return {
     nodes: nodes.map(n => ({ x: n.pos.x, y: n.pos.y, z: n.pos.z, support: n.support, loadX: n.load.x, loadY: -n.load.y, loadZ: n.load.z })),
@@ -523,7 +482,7 @@ function deserialize(data) {
 let currentProjectId = null;
 
 document.getElementById('save').onclick = () => {
-  const name = prompt('Название конструкции:', currentProjectId ? 'Проект' : 'Новая ферма');
+  const name = prompt('Название конструкции:', 'Новая ферма');
   if (name === null) return;
   const id = currentProjectId || ('p_' + Date.now());
   currentProjectId = id;
@@ -534,7 +493,6 @@ document.getElementById('save').onclick = () => {
   renderSavedList();
 };
 
-// очистка
 document.getElementById('clear').onclick = () => {
   nodes = []; members = []; selectedNode = null; pendingStart = null;
   currentProjectId = null;
@@ -542,7 +500,6 @@ document.getElementById('clear').onclick = () => {
   msg.textContent = '';
 };
 
-// экспорт/импорт
 document.getElementById('exportBtn').onclick = () => {
   const blob = new Blob([JSON.stringify(serialize(), null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -565,7 +522,6 @@ document.getElementById('importFile').onchange = (e) => {
   e.target.value = '';
 };
 
-// задания
 const tasks = [
   { id: 't1', title: '1. Простая ферма', desc: '3 узла, 2 стержня, 2 шарнира, нагрузка 10 кН.' },
   { id: 't2', title: '2. Мост', desc: '≥4 узлов, ≥5 стержней, устойчиво.' },
@@ -594,7 +550,6 @@ function checkTasks() {
   });
 }
 
-// ---------------- обложка и список ----------------
 function showCover() {
   appEl.classList.add('hidden');
   cover.classList.remove('hidden');
@@ -653,9 +608,36 @@ function renderSavedList() {
   });
 }
 
-// ---------------- графика ----------------
+function applyGraphics() {
+  renderer.setPixelRatio(lowGraphics ? Math.min(window.devicePixelRatio, 1) : Math.min(window.devicePixelRatio, 2));
+  const el1 = document.getElementById('lowGfx');
+  const el2 = document.getElementById('lowGfxCover');
+  if (el1) el1.textContent = lowGraphics ? '⚙ Графика: низкая' : '⚙ Графика: обычная';
+  if (el2) el2.textContent = lowGraphics ? '⚙ Графика: низкая (вкл)' : '⚙ Уменьшить графику (для слабых устройств)';
+  if (el1) el1.classList.toggle('active', lowGraphics);
+  if (el2) el2.classList.toggle('active', lowGraphics);
+}
 function toggleLowGfx() {
   lowGraphics = !lowGraphics;
   localStorage.setItem('archimath_lowgfx', lowGraphics ? '1' : '0');
   applyGraphics();
-  rebuild
+  resize();
+}
+document.getElementById('lowGfx').onclick = toggleLowGfx;
+document.getElementById('lowGfxCover').onclick = toggleLowGfx;
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+renderTasks();
+updatePlaneHelper();
+applyGraphics();
+renderSavedList();
+resize();
+animate();
+</script>
+</body>
+</html>
