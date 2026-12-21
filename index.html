@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>ARCHIMATH 3D — бета</title>
+<title>ARCHIMATH 3D — бета 2</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; }
@@ -35,6 +35,7 @@
   .task { background: #0f172a; border-radius: 8px; padding: 8px; font-size: 11px; margin-top: 4px; }
   .task.done { border: 1px solid #22c55e; }
   .task h3 { margin: 0 0 4px; font-size: 12px; color: #38bdf8; }
+  .plane-badge { font-size: 11px; color: #38bdf8; }
   @media (max-width: 768px) {
     #app { flex-direction: column; }
     #panel { width: 100%; height: 48%; order: 2; }
@@ -49,12 +50,12 @@
     <div id="legend">
       Синий — растяжение · Красный — сжатие<br>
       Жёлтый — перегруз · Зелёный узел — шарнир<br>
-      Фиолетовый — ролик · Вращайте сцену мышью/пальцем
+      Фиолетовый — ролик · Вращение — «Вращение»
     </div>
   </div>
   <div id="panel">
     <h1>ARCHIMATH 3D</h1>
-    <p>Клик по плоскости ставит узел. Вращение сцены — мышь/палец. Для соединения — «Стержень».</p>
+    <p>Клик по пустому месту ставит узел на выбранную плоскость. Узлы можно ставить на разной высоте.</p>
 
     <div class="row">
       <button id="modeNode" class="active">Узел</button>
@@ -64,7 +65,17 @@
     </div>
     <div class="row">
       <button id="modeDelete">Удалить</button>
-      <button id="modeOrbit" class="active">Вращение</button>
+      <button id="modeOrbit">Вращение</button>
+    </div>
+
+    <div>
+      <label>Плоскость установки узлов</label>
+      <div class="row">
+        <button id="planeGround" class="small active">Пол (y=0)</button>
+        <button id="planeX" class="small">Стена X=0</button>
+        <button id="planeZ" class="small">Стена Z=0</button>
+      </div>
+      <div class="plane-badge" id="planeBadge">Сейчас: пол y=0</div>
     </div>
 
     <div>
@@ -130,7 +141,6 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.target.set(0, 2, 0);
 
-// освещение
 scene.add(new THREE.AmbientLight(0xffffff, 0.6));
 const dir = new THREE.DirectionalLight(0xffffff, 1.2);
 dir.position.set(10, 20, 10);
@@ -139,10 +149,37 @@ const dir2 = new THREE.DirectionalLight(0x88aaff, 0.5);
 dir2.position.set(-10, -5, -10);
 scene.add(dir2);
 
-// сетка и оси
 const grid = new THREE.GridHelper(40, 40, 0x334155, 0x1e293b);
 scene.add(grid);
 scene.add(new THREE.AxesHelper(4));
+
+// подсветка выбранной плоскости
+let planeHelper = null;
+let planeType = 'ground'; // 'ground' | 'x' | 'z'
+
+function updatePlaneHelper() {
+  if (planeHelper) {
+    scene.remove(planeHelper);
+    planeHelper.geometry.dispose();
+    planeHelper.material.dispose();
+    planeHelper = null;
+  }
+  let geo;
+  if (planeType === 'ground') geo = new THREE.PlaneGeometry(20, 20);
+  else if (planeType === 'x') geo = new THREE.PlaneGeometry(20, 20);
+  else geo = new THREE.PlaneGeometry(20, 20);
+
+  const mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.06, side: THREE.DoubleSide });
+  planeHelper = new THREE.Mesh(geo, mat);
+  if (planeType === 'ground') planeHelper.rotation.x = -Math.PI / 2;
+  else if (planeType === 'x') planeHelper.rotation.y = Math.PI / 2;
+  else planeHelper.rotation.x = 0;
+  scene.add(planeHelper);
+
+  document.getElementById('planeBadge').textContent =
+    planeType === 'ground' ? 'Сейчас: пол y=0' :
+    planeType === 'x' ? 'Сейчас: стена X=0' : 'Сейчас: стена Z=0';
+}
 
 // ---------------- данные ----------------
 let nodes = []; // {pos:Vector3, support:0|1|2, load:Vector3}
@@ -152,7 +189,6 @@ let selectedNode = null;
 let pendingStart = null;
 let nodeMeshes = [];
 
-// группа для конструкции
 const structureGroup = new THREE.Group();
 scene.add(structureGroup);
 
@@ -229,7 +265,7 @@ function onPointerDown(e) {
   raycaster.setFromCamera(pointer, camera);
   const hits = raycaster.intersectObjects(nodeMeshes);
 
-  if (mode === 'orbit') return; // OrbitControls сам обрабатывает
+  if (mode === 'orbit') return;
 
   if (hits.length > 0) {
     const idx = hits[0].object.userData.nodeIndex;
@@ -256,15 +292,24 @@ function onPointerDown(e) {
     return;
   }
 
-  // клик по пустому месту — ставим узел на плоскость y=0
+  // постановка узла на выбранную плоскость
   if (mode === 'node') {
-    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    let plane;
+    if (planeType === 'ground') plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    else if (planeType === 'x') plane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
+    else plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+
     const point = new THREE.Vector3();
     if (raycaster.ray.intersectPlane(plane, point)) {
       const snap = 0.5;
       point.x = Math.round(point.x / snap) * snap;
+      point.y = Math.round(point.y / snap) * snap;
       point.z = Math.round(point.z / snap) * snap;
-      point.y = 0;
+      // ограничение: на полу y=0, на стенах соответствующая координата 0
+      if (planeType === 'ground') point.y = 0;
+      if (planeType === 'x') point.x = 0;
+      if (planeType === 'z') point.z = 0;
+
       nodes.push({ pos: point, support: 0, load: new THREE.Vector3() });
       rebuildScene();
     }
@@ -317,7 +362,6 @@ function solve() {
   members.forEach(m => { m.stress = Math.abs(m.force) / limit; });
 
   updateMemberColors();
-
   const over = members.some(m => m.stress > 1);
   msg.textContent = over ? '⚠ Перегрузка!' : '✓ Конструкция устойчива';
   checkTasks();
@@ -370,6 +414,21 @@ document.getElementById('modeLoad').onclick = () => setMode('load');
 document.getElementById('modeDelete').onclick = () => setMode('delete');
 document.getElementById('modeOrbit').onclick = () => setMode('orbit');
 
+// плоскости
+function setPlane(type) {
+  planeType = type;
+  ['Ground','X','Z'].forEach(id => {
+    document.getElementById('plane' + id).classList.toggle('active',
+      (id === 'Ground' && type === 'ground') ||
+      (id === 'X' && type === 'x') ||
+      (id === 'Z' && type === 'z'));
+  });
+  updatePlaneHelper();
+}
+document.getElementById('planeGround').onclick = () => setPlane('ground');
+document.getElementById('planeX').onclick = () => setPlane('x');
+document.getElementById('planeZ').onclick = () => setPlane('z');
+
 document.getElementById('applyLoad').onclick = () => {
   if (selectedNode === null) { msg.textContent = 'Выберите узел'; return; }
   const x = parseFloat(document.getElementById('loadX').value) || 0;
@@ -382,7 +441,6 @@ document.getElementById('clearLoad').onclick = () => {
   if (selectedNode === null) return;
   nodes[selectedNode].load.set(0, 0, 0);
 };
-
 document.getElementById('calc').onclick = solve;
 
 // сохранение
@@ -483,6 +541,7 @@ function animate() {
 }
 
 renderTasks();
+updatePlaneHelper();
 resize();
 animate();
 </script>
