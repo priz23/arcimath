@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>ARCHIMATH 3D — бета 4</title>
+<title>ARCHIMATH HOUSE — бета</title>
 <style>
   :root {
     --bg: #0b1220;
-    --panel: rgba(15, 23, 42, 0.92);
-    --card: rgba(30, 41, 59, 0.9);
+    --panel: rgba(15, 23, 42, .93);
+    --card: rgba(30, 41, 59, .88);
     --accent: #38bdf8;
     --green: #22c55e;
     --red: #ef4444;
@@ -23,7 +23,6 @@
     background: var(--bg); color: var(--text);
   }
 
-  /* фон-обои */
   #bgLayer {
     position: fixed; inset: 0; z-index: 0;
     background: radial-gradient(1200px 800px at 20% 10%, #1e3a8a 0%, #0b1220 55%, #020617 100%);
@@ -32,51 +31,66 @@
   }
   #bgLayer::after {
     content: ''; position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(2,6,23,.25), rgba(2,6,23,.65));
+    background: linear-gradient(180deg, rgba(2,6,23,.25), rgba(2,6,23,.7));
   }
 
   /* обложка */
   #cover {
     position: fixed; inset: 0; z-index: 20;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 24px; overflow-y: auto;
+    padding: 20px; overflow-y: auto;
   }
   .cover-card {
     width: 100%; max-width: 440px;
     background: rgba(15, 23, 42, .72);
     backdrop-filter: blur(14px);
     border: 1px solid rgba(56, 189, 248, .25);
-    border-radius: 24px; padding: 26px;
+    border-radius: 24px; padding: 24px;
     box-shadow: 0 20px 60px rgba(0,0,0,.55);
   }
+
+  /* жёлтый мячик с улыбкой */
+  .smiley-wrap {
+    display: flex; justify-content: center; margin-bottom: 10px;
+  }
+  .smiley {
+    width: 96px; height: 96px;
+    animation: floaty 2.8s ease-in-out infinite;
+    filter: drop-shadow(0 10px 18px rgba(250, 204, 21, .35));
+  }
+  @keyframes floaty {
+    0%,100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-8px) rotate(3deg); }
+  }
+
   .logo {
-    font-size: 34px; font-weight: 800; letter-spacing: 2px; text-align: center;
+    font-size: 30px; font-weight: 800; letter-spacing: 2px; text-align: center;
     background: linear-gradient(90deg, #38bdf8, #a78bfa, #22c55e);
     -webkit-background-clip: text; background-clip: text; color: transparent;
-    margin: 0 0 6px;
+    margin: 0 0 4px;
   }
-  .slogan { text-align: center; font-size: 13px; color: var(--muted); margin: 0 0 22px; letter-spacing: 1px; }
-  .cover-actions { display: flex; flex-direction: column; gap: 10px; }
+  .slogan { text-align: center; font-size: 12px; color: var(--muted); margin: 0 0 18px; letter-spacing: 1px; }
+  .cover-actions { display: flex; flex-direction: column; gap: 9px; }
   button {
     border: none; border-radius: 12px; cursor: pointer; font-family: inherit;
     transition: transform .08s ease, background .2s ease, box-shadow .2s ease;
   }
   button:active { transform: scale(.97); }
   .big-btn {
-    min-height: 52px; font-size: 15px; font-weight: 700; color: #052e16;
+    min-height: 50px; font-size: 15px; font-weight: 700; color: #052e16;
     background: linear-gradient(135deg, #4ade80, #22c55e);
     box-shadow: 0 8px 24px rgba(34,197,94,.35);
   }
   .ghost-btn {
-    min-height: 42px; font-size: 13px; color: var(--text);
+    min-height: 40px; font-size: 13px; color: var(--text);
     background: rgba(51,65,85,.7); border: 1px solid rgba(148,163,184,.25);
   }
   .ghost-btn.active { background: rgba(56,189,248,.2); border-color: var(--accent); color: var(--accent); }
 
-  .saved-list { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
-  .saved-list h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin: 0 0 4px; }
+  .saved-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .saved-list h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin: 0 0 4px; }
   .saved-item {
-    display: flex; gap: 8px; align-items: center; padding: 10px;
+    display: flex; gap: 8px; align-items: center; padding: 9px;
     background: rgba(30,41,59,.75); border: 1px solid rgba(71,85,105,.5); border-radius: 14px;
   }
   .saved-item .name { font-size: 13px; font-weight: 600; }
@@ -92,33 +106,44 @@
   #canvasWrap { flex: 1; position: relative; touch-action: none; }
   canvas { display: block; width: 100%; height: 100%; }
   #panel {
-    width: 330px; background: var(--panel); backdrop-filter: blur(12px);
+    width: 340px; background: var(--panel); backdrop-filter: blur(12px);
     color: var(--text); padding: 12px;
-    display: flex; flex-direction: column; gap: 9px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
     border-left: 1px solid rgba(56,189,248,.15);
-    z-index: 5;
   }
-  #panel h1 { font-size: 16px; margin: 0; color: var(--accent); }
+  #panel h1 { font-size: 15px; margin: 0; color: var(--accent); }
   #panel p { font-size: 11px; margin: 0; color: var(--muted); }
   .row { display: flex; gap: 6px; flex-wrap: wrap; }
   #panel button {
-    flex: 1; min-height: 40px; padding: 6px; background: rgba(51,65,85,.85);
+    flex: 1; min-height: 38px; padding: 6px; background: rgba(51,65,85,.85);
     color: var(--text); font-size: 12px;
   }
   #panel button.active { background: var(--accent); color: #0b1220; font-weight: 700; }
   #panel button.primary { background: linear-gradient(135deg,#4ade80,#22c55e); color:#052e16; font-weight:700; }
   #panel button.danger { background: var(--red); color: #fff; }
-  #panel button.small { min-height: 34px; font-size: 11px; }
-  input[type=number] {
-    width: 100%; min-height: 36px; padding: 4px 8px; border-radius: 9px;
-    border: 1px solid #475569; background: rgba(2,6,23,.7); color: var(--text); font-size: 13px;
-  }
-  input[type=file] { display: none; }
+  #panel button.small { min-height: 32px; font-size: 11px; }
   label { font-size: 11px; color: var(--muted); display: block; margin: 0 0 3px 2px; }
   #msg { font-size: 12px; color: var(--yellow); min-height: 16px; }
 
-  .task { background: rgba(2,6,23,.65); border-radius: 10px; padding: 8px; font-size: 11px; margin-top: 5px; }
-  .task.done { border: 1px solid var(--green); box-shadow: inset 0 0 0 1px rgba(34,197,94,.3); }
+  .part-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  }
+  .part-btn {
+    flex: none !important;
+    min-height: 54px !important;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; font-size: 10px !important;
+    background: rgba(30,41,59,.85) !important;
+    border: 1px solid rgba(71,85,105,.5) !important;
+  }
+  .part-btn.active {
+    background: rgba(56,189,248,.25) !important;
+    border-color: var(--accent) !important;
+  }
+  .part-btn .ico { font-size: 18px; line-height: 1; }
+
+  .task { background: rgba(2,6,23,.65); border-radius: 10px; padding: 8px; font-size: 11px; margin-top: 4px; }
+  .task.done { border: 1px solid var(--green); }
   .task h3 { margin: 0 0 4px; font-size: 12px; color: var(--accent); }
 
   #legend {
@@ -133,7 +158,16 @@
   }
   #hud b { color: var(--accent); }
 
-  /* тряска при перегрузке */
+  #verdict {
+    position: absolute; right: 10px; top: 10px; z-index: 6;
+    background: rgba(2,6,23,.82); border-radius: 14px; padding: 10px 14px;
+    font-size: 13px; font-weight: 700; border: 1px solid rgba(56,189,248,.25);
+    max-width: 260px; display: none;
+  }
+  #verdict.ok { border-color: var(--green); color: #4ade80; }
+  #verdict.bad { border-color: var(--red); color: #f87171; }
+  #verdict small { display: block; font-weight: 400; font-size: 10px; color: var(--muted); margin-top: 4px; }
+
   @keyframes shake {
     0%,100% { transform: translate(0,0); }
     25% { transform: translate(-4px, 2px); }
@@ -142,11 +176,10 @@
   }
   #canvasWrap.shake { animation: shake .4s ease; }
 
-  /* адаптация */
   @media (max-width: 768px) {
     #app.show { flex-direction: column; }
-    #panel { width: 100%; height: 50%; order: 2; border-left: none; border-top: 1px solid rgba(56,189,248,.15); }
-    #canvasWrap { order: 1; height: 50%; }
+    #panel { width: 100%; height: 52%; order: 2; border-left: none; border-top: 1px solid rgba(56,189,248,.15); }
+    #canvasWrap { order: 1; height: 48%; }
     #legend { display: none; }
   }
 </style>
@@ -158,12 +191,43 @@
 <!-- ОБЛОЖКА -->
 <div id="cover">
   <div class="cover-card">
-    <h1 class="logo">ARCHIMATH</h1>
-    <p class="slogan">СТРОЙ · СЧИТАЙ · НЕ ПАДАЙ</p>
+    <div class="smiley-wrap">
+      <!-- Жёлтый улыбающийся мячик -->
+      <svg class="smiley" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="ballGrad" cx="35%" cy="30%" r="75%">
+            <stop offset="0%" stop-color="#fff59d"/>
+            <stop offset="45%" stop-color="#fde047"/>
+            <stop offset="100%" stop-color="#eab308"/>
+          </radialGradient>
+          <radialGradient id="cheekGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fb923c" stop-opacity=".55"/>
+            <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="60" cy="62" r="50" fill="url(#ballGrad)" stroke="#ca8a04" stroke-width="4"/>
+        <!-- блик -->
+        <ellipse cx="42" cy="38" rx="16" ry="10" fill="#fff" opacity=".45" transform="rotate(-25 42 38)"/>
+        <!-- глаза -->
+        <ellipse cx="44" cy="54" rx="5.5" ry="8" fill="#422006"/>
+        <ellipse cx="76" cy="54" rx="5.5" ry="8" fill="#422006"/>
+        <circle cx="45.5" cy="51" r="2" fill="#fff"/>
+        <circle cx="77.5" cy="51" r="2" fill="#fff"/>
+        <!-- румянец -->
+        <circle cx="34" cy="70" r="10" fill="url(#cheekGrad)"/>
+        <circle cx="86" cy="70" r="10" fill="url(#cheekGrad)"/>
+        <!-- улыбка -->
+        <path d="M40 74 Q60 96 80 74" fill="none" stroke="#422006" stroke-width="5.5" stroke-linecap="round"/>
+        <!-- язык -->
+        <path d="M52 83 Q60 92 68 83" fill="#f87171" opacity=".85"/>
+      </svg>
+    </div>
+    <h1 class="logo">ARCHIMATH HOUSE</h1>
+    <p class="slogan">СТРОЙ ДОМИК · ПРОВЕРЬ УСТОЙЧИВОСТЬ</p>
     <div class="cover-actions">
-      <button id="newProject" class="big-btn">➕ Новая конструкция</button>
-      <button id="demoProject" class="ghost-btn">🚀 Загрузить пример фермы</button>
-      <button id="lowGfxCover" class="ghost-btn">⚙ Уменьшить графику</button>
+      <button id="newProject" class="big-btn">🏠 Строить новый дом</button>
+      <button id="demoProject" class="ghost-btn">🚀 Загрузить пример домика</button>
+      <button id="lowGfxCover" class="ghost-btn">⚙ Слабый телефон (уменьшить графику)</button>
       <button id="bgChooseCover" class="ghost-btn">🖼 Свои обои</button>
       <input id="bgFile" type="file" accept="image/*">
     </div>
@@ -174,14 +238,11 @@
 <!-- РЕДАКТОР -->
 <div id="app">
   <div id="canvasWrap">
-    <div id="hud">Узлов: <b id="hudNodes">0</b> · Стержней: <b id="hudMembers">0</b></div>
+    <div id="hud">Деталей: <b id="hudNodes">0</b></div>
+    <div id="verdict"></div>
     <div id="legend">
-      <span style="color:#3b82f6">●</span> растяжение ·
-      <span style="color:#ef4444">●</span> сжатие ·
-      <span style="color:#facc15">●</span> перегруз<br>
-      <span style="color:#22c55e">●</span> шарнир ·
-      <span style="color:#a855f7">●</span> ролик ·
-      вращение — «Вращение»
+      Тащите мышью/пальцем — вращение камеры · Колесо — зум<br>
+      Клик по земле — поставить выбранную деталь
     </div>
   </div>
   <div id="panel">
@@ -189,57 +250,47 @@
       <button id="backToCover" class="small">← На обложку</button>
       <button id="lowGfx" class="small">⚙ Графика</button>
     </div>
-    <h1>ARCHIMATH 3D</h1>
-    <p>Клик по пустому месту — узел на выбранной плоскости.</p>
+    <h1>Детали домика</h1>
+    <p>Выберите деталь и кликните по земле.</p>
 
-    <div class="row">
-      <button id="modeNode" class="active">Узел</button>
-      <button id="modeMember">Стержень</button>
-      <button id="modeSupport">Опора</button>
-      <button id="modeLoad">Нагрузка</button>
-    </div>
-    <div class="row">
-      <button id="modeDelete">Удалить</button>
-      <button id="modeOrbit">Вращение</button>
-    </div>
-
-    <div>
-      <label>Плоскость установки узлов</label>
-      <div class="row">
-        <button id="planeGround" class="small active">Пол y=0</button>
-        <button id="planeX" class="small">Стена X=0</button>
-        <button id="planeZ" class="small">Стена Z=0</button>
-      </div>
-      <div style="font-size:11px;color:var(--accent);margin-top:3px" id="planeBadge">Сейчас: пол y=0</div>
+    <div class="part-grid" id="partGrid">
+      <button class="part-btn active" data-part="foundation"><span class="ico">🧱</span>Фундамент</button>
+      <button class="part-btn" data-part="wall"><span class="ico">🧱</span>Стена</button>
+      <button class="part-btn" data-part="floor"><span class="ico">🟫</span>Пол</button>
+      <button class="part-btn" data-part="roof"><span class="ico">🔺</span>Крыша</button>
+      <button class="part-btn" data-part="door"><span class="ico">🚪</span>Дверь</button>
+      <button class="part-btn" data-part="window"><span class="ico">🪟</span>Окно</button>
+      <button class="part-btn" data-part="chimney"><span class="ico">🏭</span>Труба</button>
+      <button class="part-btn" data-part="column"><span class="ico">🏛</span>Колонна</button>
+      <button class="part-btn" data-part="fence"><span class="ico">🚧</span>Забор</button>
+      <button class="part-btn" data-part="tree"><span class="ico">🌲</span>Ёлка</button>
+      <button class="part-btn" data-part="lamp"><span class="ico">💡</span>Фонарь</button>
+      <button class="part-btn" data-part="flower"><span class="ico">🌸</span>Клумба</button>
+      <button class="part-btn" data-part="balcony"><span class="ico">🪜</span>Балкон</button>
+      <button class="part-btn" data-part="delete"><span class="ico">🗑</span>Удалить</button>
     </div>
 
-    <div>
-      <label>Вертикальная (кН, вниз)</label>
-      <input id="loadY" type="number" value="10" step="1">
-      <label style="margin-top:4px">Горизонтальная X (кН)</label>
-      <input id="loadX" type="number" value="0" step="1">
-      <label style="margin-top:4px">Горизонтальная Z (кН)</label>
-      <input id="loadZ" type="number" value="0" step="1">
-      <div class="row" style="margin-top:6px">
-        <button id="applyLoad" class="small">К узлу</button>
-        <button id="clearLoad" class="small">Снять</button>
-        <button id="randomLoad" class="small">Случайная</button>
-      </div>
-    </div>
-
-    <div class="row">
-      <button id="calc" class="primary">Рассчитать</button>
-      <button id="save" class="small">Сохранить</button>
-    </div>
-    <div class="row">
-      <button id="exportBtn" class="small">Экспорт JSON</button>
-      <button id="importBtn" class="small">Импорт JSON</button>
+    <div class="row" style="margin-top:6px">
+      <button id="checkBtn" class="primary">🔍 Проверить устойчивость</button>
       <button id="clear" class="danger">Очистить</button>
+    </div>
+    <div class="row">
+      <button id="save" class="small">Сохранить</button>
+      <button id="exportBtn" class="small">Экспорт</button>
+      <button id="importBtn" class="small">Импорт</button>
     </div>
     <input id="importFile" type="file" accept="application/json">
 
     <div id="msg"></div>
-    <div id="tasks"></div>
+
+    <div class="task">
+      <h3>Как строить</h3>
+      1. Поставьте фундамент (🧱).<br>
+      2. На фундамент ставьте стены.<br>
+      3. Сверху — крышу.<br>
+      4. Добавьте дверь, окна, трубу, ёлки.<br>
+      5. Нажмите «Проверить устойчивость».
+    </div>
   </div>
 </div>
 
@@ -261,13 +312,13 @@ const cover = document.getElementById('cover');
 const appEl = document.getElementById('app');
 const canvasWrap = document.getElementById('canvasWrap');
 const bgLayer = document.getElementById('bgLayer');
+const verdictEl = document.getElementById('verdict');
 
 let lowGraphics = localStorage.getItem('archimath_lowgfx') === '1';
-let sceneTheme = 'dark';
-let selectedMemberIndex = null;
+let currentPart = 'foundation';
 let isShaking = false;
 
-// ---------------- фон-обои ----------------
+// ---------------- фон ----------------
 function loadBgImage() {
   const img = localStorage.getItem('archimath_bg');
   if (img) {
@@ -278,25 +329,23 @@ function loadBgImage() {
     bgLayer.style.filter = '';
   }
 }
-function chooseBg() { document.getElementById('bgFile').click(); }
-document.getElementById('bgChooseCover').onclick = chooseBg;
+document.getElementById('bgChooseCover').onclick = () => document.getElementById('bgFile').click();
 document.getElementById('bgFile').onchange = (e) => {
   const f = e.target.files[0]; if (!f) return;
   const reader = new FileReader();
   reader.onload = () => {
     localStorage.setItem('archimath_bg', reader.result);
     loadBgImage();
-    msg.textContent = 'Обои обновлены ✓';
   };
   reader.readAsDataURL(f);
 };
 
 // ---------------- сцена ----------------
 const scene = new THREE.Scene();
-scene.background = null; // прозрачный, виден фон-обои
+scene.background = null;
 
-const camera = new THREE.PerspectiveCamera(60, canvasWrap.clientWidth / canvasWrap.clientHeight, 0.1, 1000);
-camera.position.set(14, 11, 16);
+const camera = new THREE.PerspectiveCamera(55, canvasWrap.clientWidth / canvasWrap.clientHeight, 0.1, 1000);
+camera.position.set(14, 12, 18);
 
 const renderer = new THREE.WebGLRenderer({
   antialias: !lowGraphics,
@@ -311,263 +360,304 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.target.set(0, 2, 0);
-controls.enabled = false;
+controls.maxPolarAngle = Math.PI / 2.05;
 
-// освещение
-scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+// свет
+scene.add(new THREE.AmbientLight(0xffffff, 0.85));
 const dir = new THREE.DirectionalLight(0xffffff, 1.15);
 dir.position.set(12, 22, 12); scene.add(dir);
-const dir2 = new THREE.DirectionalLight(0x88aaff, 0.45);
-dir2.position.set(-10, -4, -10); scene.add(dir2);
+const fill = new THREE.HemisphereLight(0x87ceeb, 0x3b2f2f, 0.55);
+scene.add(fill);
 
-// красивый пол: сетка + подсветка
-const floorGroup = new THREE.Group();
-scene.add(floorGroup);
+// земля
+const groundGeo = new THREE.CircleGeometry(30, lowGraphics ? 24 : 64);
+const groundMat = new THREE.MeshStandardMaterial({ color: 0x2e5d34, roughness: 1 });
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
 
-const grid = new THREE.GridHelper(60, 60, 0x38bdf8, 0x1e3a8a);
+const grid = new THREE.GridHelper(40, 40, 0x38bdf8, 0x1e3a8a);
+grid.position.y = 0.02;
 grid.material.transparent = true;
-grid.material.opacity = 0.55;
-floorGroup.add(grid);
+grid.material.opacity = 0.35;
+scene.add(grid);
 
-const grid2 = new THREE.GridHelper(60, 12, 0x22c55e, 0x0ea5e9);
-grid2.position.y = 0.01;
-grid2.material.transparent = true;
-grid2.material.opacity = 0.35;
-floorGroup.add(grid2);
-
-const axes = new THREE.AxesHelper(4);
-axes.position.y = 0.02;
-scene.add(axes);
-
-let planeHelper = null;
-let planeType = 'ground';
-
-function updatePlaneHelper() {
-  if (planeHelper) {
-    scene.remove(planeHelper);
-    planeHelper.geometry.dispose();
-    planeHelper.material.dispose();
-    planeHelper = null;
-  }
-  const geo = new THREE.PlaneGeometry(24, 24);
-  const mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.07, side: THREE.DoubleSide });
-  planeHelper = new THREE.Mesh(geo, mat);
-  if (planeType === 'ground') planeHelper.rotation.x = -Math.PI / 2;
-  else if (planeType === 'x') planeHelper.rotation.y = Math.PI / 2;
-  scene.add(planeHelper);
-
-  const badge = document.getElementById('planeBadge');
-  badge.textContent =
-    planeType === 'ground' ? 'Сейчас: пол y=0' :
-    planeType === 'x' ? 'Сейчас: стена X=0' : 'Сейчас: стена Z=0';
-}
-
-// ---------------- данные ----------------
-let nodes = [];
-let members = [];
-let mode = 'node';
-let selectedNode = null;
-let pendingStart = null;
-let nodeMeshes = [];
+// ---------------- детали ----------------
+let parts = []; // {type, pos, size, mesh, structural}
 const structureGroup = new THREE.Group();
 scene.add(structureGroup);
 
-function resize() {
-  const w = canvasWrap.clientWidth, h = canvasWrap.clientHeight;
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-  renderer.setSize(w, h);
+const PART_INFO = {
+  foundation: { w: 2, h: 0.6, d: 2, yOffset: 0.3, structural: true, color: 0x64748b },
+  wall:       { w: 2, h: 1.8, d: 0.3, yOffset: 0.9, structural: true, color: 0xe2e8f0 },
+  floor:      { w: 2, h: 0.25, d: 2, yOffset: 0.125, structural: true, color: 0x92400e },
+  roof:       { w: 2.4, h: 1.2, d: 2.4, yOffset: 0.6, structural: true, color: 0xb91c1c },
+  door:       { w: 0.8, h: 1.4, d: 0.15, yOffset: 0.7, structural: false, color: 0x7c2d12 },
+  window:     { w: 0.7, h: 0.7, d: 0.12, yOffset: 0.35, structural: false, color: 0x38bdf8 },
+  chimney:    { w: 0.5, h: 1.2, d: 0.5, yOffset: 0.6, structural: false, color: 0x78350f },
+  column:     { w: 0.35, h: 2, d: 0.35, yOffset: 1, structural: true, color: 0xcbd5e1 },
+  fence:      { w: 1.6, h: 0.8, d: 0.12, yOffset: 0.4, structural: false, color: 0xa16207 },
+  tree:       { w: 0.9, h: 2.2, d: 0.9, yOffset: 1.1, structural: false, color: 0x166534 },
+  lamp:       { w: 0.25, h: 2, d: 0.25, yOffset: 1, structural: false, color: 0xfacc15 },
+  flower:     { w: 1, h: 0.35, d: 1, yOffset: 0.18, structural: false, color: 0xf472b6 },
+  balcony:    { w: 2, h: 0.3, d: 1, yOffset: 0.15, structural: true, color: 0x94a3b8 },
+};
+
+function makeMesh(type, pos) {
+  const info = PART_INFO[type];
+  const seg = lowGraphics ? 6 : 16;
+  let geo, mat, mesh;
+
+  if (type === 'roof') {
+    // конус/пирамида
+    geo = new THREE.ConeGeometry(info.w / 1.4, info.h, 4);
+    geo.rotateY(Math.PI / 4);
+    mat = new THREE.MeshStandardMaterial({ color: info.color, roughness: 0.7 });
+    mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(pos.x, pos.y + info.yOffset, pos.z);
+  } else if (type === 'tree') {
+    // ствол + крона (упрощённо 1 конус)
+    geo = new THREE.ConeGeometry(info.w / 2, info.h, seg);
+    mat = new THREE.MeshStandardMaterial({ color: info.color, roughness: 0.9 });
+    mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(pos.x, pos.y + info.yOffset, pos.z);
+  } else if (type === 'lamp') {
+    // столб + светящийся шар
+    const group = new THREE.Group();
+    const pole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.06, 0.06, info.h, seg),
+      new THREE.MeshStandardMaterial({ color: 0x475569 })
+    );
+    pole.position.y = info.h / 2;
+    const bulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22, seg, seg),
+      new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.8 })
+    );
+    bulb.position.y = info.h + 0.1;
+    group.add(pole, bulb);
+    group.position.set(pos.x, pos.y, pos.z);
+    mesh = group;
+  } else if (type === 'flower') {
+    // клумба: цилиндр + шарики
+    const group = new THREE.Group();
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(info.w / 2, info.w / 2, 0.2, seg),
+      new THREE.MeshStandardMaterial({ color: 0x7c2d12 })
+    );
+    base.position.y = 0.1;
+    const bush = new THREE.Mesh(
+      new THREE.SphereGeometry(0.35, seg, seg),
+      new THREE.MeshStandardMaterial({ color: 0x22c55e })
+    );
+    bush.position.y = 0.35;
+    const bloom = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, seg, seg),
+      new THREE.MeshStandardMaterial({ color: 0xf472b6 })
+    );
+    bloom.position.set(0.15, 0.55, 0.1);
+    group.add(base, bush, bloom);
+    group.position.set(pos.x, pos.y, pos.z);
+    mesh = group;
+  } else {
+    geo = new THREE.BoxGeometry(info.w, info.h, info.d);
+    mat = new THREE.MeshStandardMaterial({ color: info.color, roughness: 0.7 });
+    mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(pos.x, pos.y + info.yOffset, pos.z);
+  }
+
+  mesh.userData.partType = type;
+  structureGroup.add(mesh);
+  return mesh;
 }
-window.addEventListener('resize', resize);
+
+function addPart(type, pos) {
+  const info = PART_INFO[type];
+  if (!info) return;
+
+  // привязка к сетке 1
+  const snapped = new THREE.Vector3(
+    Math.round(pos.x),
+    0,
+    Math.round(pos.z)
+  );
+
+  // проверка, что нет детали на том же месте
+  if (parts.some(p => Math.abs(p.pos.x - snapped.x) < 0.5 && Math.abs(p.pos.z - snapped.z) < 0.5 && p.pos.y === snapped.y)) {
+    msg.textContent = 'Здесь уже что-то стоит';
+    return;
+  }
+
+  // автоматическая высота: если под точкой есть деталь — ставим сверху
+  let baseY = 0;
+  parts.forEach(p => {
+    if (Math.abs(p.pos.x - snapped.x) < 1 && Math.abs(p.pos.z - snapped.z) < 1) {
+      const top = p.pos.y + PART_INFO[p.type].h;
+      if (top > baseY) baseY = top;
+    }
+  });
+
+  const newPart = {
+    type,
+    pos: new THREE.Vector3(snapped.x, baseY, snapped.z),
+    strutural: info.structural,
+    mesh: null
+  };
+  newPart.mesh = makeMesh(type, newPart.pos);
+  parts.push(newPart);
+  updateHud();
+  msg.textContent = 'Поставлено: ' + type;
+}
+
+function removePartAt(pos) {
+  // ищем ближайшую деталь
+  let best = -1, bestDist = 1.5;
+  parts.forEach((p, i) => {
+    const dx = p.pos.x - pos.x, dz = p.pos.z - pos.z;
+    const d = Math.hypot(dx, dz);
+    if (d < bestDist) { bestDist = d; best = i; }
+  });
+  if (best === -1) return;
+  const p = parts[best];
+  if (p.mesh) {
+    structureGroup.remove(p.mesh);
+    p.mesh.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  }
+  parts.splice(best, 1);
+  updateHud();
+  msg.textContent = 'Удалено';
+}
+
+function clearAll() {
+  parts.forEach(p => {
+    if (p.mesh) {
+      structureGroup.remove(p.mesh);
+      p.mesh.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+    }
+  });
+  parts = [];
+  updateHud();
+  verdictEl.style.display = 'none';
+}
 
 function updateHud() {
-  document.getElementById('hudNodes').textContent = nodes.length;
-  document.getElementById('hudMembers').textContent = members.length;
-}
-
-function createNodeMesh(node, index) {
-  const seg = lowGraphics ? 8 : 20;
-  const geo = new THREE.SphereGeometry(0.36, seg, seg);
-  const color = node.support === 1 ? 0x22c55e : node.support === 2 ? 0xa855f7 : 0xe2e8f0;
-  const mat = new THREE.MeshStandardMaterial({
-    color, roughness: 0.35, metalness: 0.15,
-    emissive: index === selectedNode ? 0x38bdf8 : 0x000000,
-    emissiveIntensity: index === selectedNode ? 0.8 : 0
-  });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.copy(node.pos);
-  mesh.userData.nodeIndex = index;
-  structureGroup.add(mesh);
-  return mesh;
-}
-
-function createMemberMesh(a, b, index) {
-  const dirV = new THREE.Vector3().subVectors(b.pos, a.pos);
-  const len = dirV.length();
-  const seg = lowGraphics ? 4 : 8;
-  const geo = new THREE.CylinderGeometry(0.085, 0.085, len, seg);
-  geo.translate(0, len / 2, 0);
-  const mat = new THREE.MeshStandardMaterial({
-    color: 0x64748b, roughness: 0.5, metalness: 0.2,
-    emissive: index === selectedMemberIndex ? 0x38bdf8 : 0x000000,
-    emissiveIntensity: index === selectedMemberIndex ? 0.7 : 0
-  });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.copy(a.pos);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirV.clone().normalize());
-  mesh.userData.memberIndex = index;
-  structureGroup.add(mesh);
-  return mesh;
-}
-
-function clearScene() {
-  while (structureGroup.children.length) {
-    const obj = structureGroup.children.pop();
-    if (obj.geometry) obj.geometry.dispose();
-    if (obj.material) obj.material.dispose();
-  }
-  nodeMeshes = [];
-}
-
-function rebuildScene() {
-  clearScene();
-  nodes.forEach((n, i) => { nodeMeshes.push(createNodeMesh(n, i)); });
-  members.forEach((m, i) => { m.mesh = createMemberMesh(nodes[m.a], nodes[m.b], i); });
-  updateMemberColors();
-  updateHud();
-}
-
-function updateMemberColors() {
-  members.forEach(m => {
-    if (!m.mesh) return;
-    if (m.force === 0) m.mesh.material.color.setHex(0x64748b);
-    else if (m.stress > 1) m.mesh.material.color.setHex(0xfacc15);
-    else if (m.force > 0) m.mesh.material.color.setHex(0x3b82f6);
-    else m.mesh.material.color.setHex(0xef4444);
-  });
+  document.getElementById('hudNodes').textContent = parts.length;
 }
 
 // ---------------- рейкаст ----------------
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
 function onPointerDown(e) {
   if (e.button !== 0 && e.pointerType === 'mouse') return;
+  // не реагируем, если это drag камеры
+  if (e.target !== renderer.domElement) return;
+
   const rect = renderer.domElement.getBoundingClientRect();
   pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
 
-  // сначала узлы
-  const nodeHits = raycaster.intersectObjects(nodeMeshes);
-  if (mode === 'orbit') return;
-
-  if (nodeHits.length > 0) {
-    const idx = nodeHits[0].object.userData.nodeIndex;
-    if (mode === 'member') {
-      if (pendingStart === null) { pendingStart = idx; }
-      else if (pendingStart !== idx) {
-        if (!members.some(m => (m.a===pendingStart&&m.b===idx)||(m.a===idx&&m.b===pendingStart)))
-          members.push({ a: pendingStart, b: idx, force: 0, stress: 0, mesh: null });
-        pendingStart = null;
-        rebuildScene();
-      }
-    } else if (mode === 'support') {
-      nodes[idx].support = (nodes[idx].support + 1) % 3;
-      rebuildScene();
-    } else if (mode === 'load') {
-      selectedNode = idx;
-      rebuildScene();
-      msg.textContent = 'Выбран узел #' + idx;
-    } else if (mode === 'delete') {
-      members = members.filter(m => m.a !== idx && m.b !== idx);
-      nodes.splice(idx, 1);
-      members.forEach(m => { if (m.a > idx) m.a--; if (m.b > idx) m.b--; });
-      selectedNode = null;
-      rebuildScene();
-    }
-    return;
-  }
-
-  // удаление стержня по клику
-  if (mode === 'delete') {
-    const memberHits = raycaster.intersectObjects(structureGroup.children.filter(c => c.userData.memberIndex !== undefined));
-    if (memberHits.length > 0) {
-      const idx = memberHits[0].object.userData.memberIndex;
-      members.splice(idx, 1);
-      rebuildScene();
-      return;
-    }
-  }
-
-  // постановка узла
-  if (mode === 'node') {
-    let plane;
-    if (planeType === 'ground') plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-    else if (planeType === 'x') plane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
-    else plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-
-    const point = new THREE.Vector3();
-    if (raycaster.ray.intersectPlane(plane, point)) {
-      const snap = 0.5;
-      point.x = Math.round(point.x / snap) * snap;
-      point.y = Math.round(point.y / snap) * snap;
-      point.z = Math.round(point.z / snap) * snap;
-      if (planeType === 'ground') point.y = 0;
-      if (planeType === 'x') point.x = 0;
-      if (planeType === 'z') point.z = 0;
-
-      nodes.push({ pos: point, support: 0, load: new THREE.Vector3() });
-      rebuildScene();
+  const point = new THREE.Vector3();
+  if (raycaster.ray.intersectPlane(groundPlane, point)) {
+    if (currentPart === 'delete') {
+      removePartAt(point);
+    } else {
+      addPart(currentPart, point);
     }
   }
 }
 renderer.domElement.addEventListener('pointerdown', onPointerDown);
 
-// ---------------- расчёт МНК ----------------
-function solve() {
-  msg.textContent = '';
-  if (nodes.length < 2) { msg.textContent = 'Нужно минимум 2 узла'; return; }
-  members.forEach(m => { m.force = 0; m.stress = 0; });
-  const n = nodes.length;
-  const eqs = n * 3;
-  const supportReactions = nodes.reduce((s, nd) => s + (nd.support === 1 ? 3 : nd.support === 2 ? 1 : 0), 0);
-  const unknowns = members.length + supportReactions;
-  const A = Array.from({length: eqs}, () => new Array(unknowns).fill(0));
-  const b = new Array(eqs).fill(0);
+// ---------------- выбор детали ----------------
+document.querySelectorAll('.part-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.part-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentPart = btn.dataset.part;
+    msg.textContent = 'Выбрано: ' + currentPart;
+  };
+});
 
-  members.forEach((m, ci) => {
-    const a = nodes[m.a].pos, bb = nodes[m.b].pos;
-    const d = new THREE.Vector3().subVectors(bb, a);
-    const L = d.length() || 1;
-    const u = d.clone().divideScalar(L);
-    A[m.a*3][ci] += u.x; A[m.a*3+1][ci] += u.y; A[m.a*3+2][ci] += u.z;
-    A[m.b*3][ci] -= u.x; A[m.b*3+1][ci] -= u.y; A[m.b*3+2][ci] -= u.z;
+// ---------------- проверка устойчивости ----------------
+function checkStability() {
+  verdictEl.style.display = 'none';
+  if (parts.length < 2) {
+    showVerdict(false, 'Слишком мало деталей', 'Постройте хотя бы фундамент и стены.');
+    return;
+  }
+
+  const structural = parts.filter(p => p.structural);
+  if (structural.length < 2) {
+    showVerdict(false, 'Нет несущих деталей', 'Добавьте стены/фундамент.');
+    return;
+  }
+
+  // центр тяжести
+  let cx = 0, cz = 0, totalWeight = 0;
+  structural.forEach(p => {
+    const w = PART_INFO[p.type].w * PART_INFO[p.type].h;
+    cx += p.pos.x * w;
+    cz += p.pos.z * w;
+    totalWeight += w;
   });
+  cx /= totalWeight; cz /= totalWeight;
 
-  let col = members.length;
-  nodes.forEach((nd, i) => {
-    if (nd.support === 1) {
-      A[i*3][col] = 1; A[i*3+1][col+1] = 1; A[i*3+2][col+2] = 1; col += 3;
-    } else if (nd.support === 2) {
-      A[i*3+1][col] = 1; col += 1;
+  // площадь опоры — фундаменты
+  const foundations = parts.filter(p => p.type === 'foundation');
+  if (!foundations.length) {
+    showVerdict(false, 'Нет фундамента', 'Дом без фундамента неустойчив.');
+    return;
+  }
+
+  // проверка: центр тяжести должен быть над областью фундаментов
+  let inside = false;
+  foundations.forEach(f => {
+    if (Math.abs(cx - f.pos.x) < 1.2 && Math.abs(cz - f.pos.z) < 1.2) inside = true;
+  });
+  if (!inside) {
+    showVerdict(false, 'Дом перевернётся ⚠', 'Центр тяжести вне фундамента — добавьте опору или сместите стены.');
+    shakeScene();
+    return;
+  }
+
+  // проверка высоты: не выше 4 этажей без колонн
+  const maxY = Math.max(...parts.map(p => p.pos.y + PART_INFO[p.type].h));
+  const columns = parts.filter(p => p.type === 'column').length;
+  if (maxY > 6 && columns < 2) {
+    showVerdict(false, 'Слишком высоко ⚠', 'Нужны колонны для поддержки верхних этажей.');
+    shakeScene();
+    return;
+  }
+
+  // проверка: стены должны опираться на что-то
+  let floatingWalls = 0;
+  parts.forEach(p => {
+    if (p.type === 'wall' && p.pos.y > 0.1) {
+      const hasSupport = parts.some(o =>
+        o !== p &&
+        Math.abs(o.pos.x - p.pos.x) < 1 &&
+        Math.abs(o.pos.z - p.pos.z) < 1 &&
+        Math.abs((o.pos.y + PART_INFO[o.type].h) - p.pos.y) < 0.3
+      );
+      if (!hasSupport) floatingWalls++;
     }
-    b[i*3] -= nd.load.x;
-    b[i*3+1] -= nd.load.y;
-    b[i*3+2] -= nd.load.z;
   });
+  if (floatingWalls > 0) {
+    showVerdict(false, 'Висящие стены ⚠', 'Некоторые стены не опираются на фундамент/пол.');
+    shakeScene();
+    return;
+  }
 
-  const sol = solveLeastSquares(A, b);
-  if (!sol) { msg.textContent = 'Система вырождена — добавьте стержни/опоры'; return; }
-  members.forEach((m, i) => { m.force = sol[i]; });
-  const limit = 50;
-  members.forEach(m => { m.stress = Math.abs(m.force) / limit; });
-  updateMemberColors();
+  // всё ок
+  showVerdict(true, 'Дом устойчив ✓', `Центр тяжести над опорой. Деталей: ${parts.length}, несущих: ${structural.length}.`);
+}
 
-  const over = members.some(m => m.stress > 1);
-  msg.textContent = over ? '⚠ Перегрузка!' : '✓ Конструкция устойчива';
-  if (over) shakeScene();
-  checkTasks();
+function showVerdict(ok, title, details) {
+  verdictEl.style.display = 'block';
+  verdictEl.className = ok ? 'ok' : 'bad';
+  verdictEl.innerHTML = `${title}<small>${details}</small>`;
+  msg.textContent = title;
 }
 
 function shakeScene() {
@@ -577,144 +667,78 @@ function shakeScene() {
   setTimeout(() => { canvasWrap.classList.remove('shake'); isShaking = false; }, 420);
 }
 
-function solveLeastSquares(A, b) {
-  const rows = A.length, cols = A[0].length;
-  const AtA = Array.from({length: cols}, () => new Array(cols).fill(0));
-  const Atb = new Array(cols).fill(0);
-  for (let i = 0; i < rows; i++) {
-    for (let j = 0; j < cols; j++) {
-      Atb[j] += A[i][j] * b[i];
-      for (let k = 0; k < cols; k++) AtA[j][k] += A[i][j] * A[i][k];
-    }
-  }
-  for (let i = 0; i < cols; i++) {
-    let max = i;
-    for (let r = i+1; r < cols; r++) if (Math.abs(AtA[r][i]) > Math.abs(AtA[max][i])) max = r;
-    [AtA[i], AtA[max]] = [AtA[max], AtA[i]];
-    [Atb[i], Atb[max]] = [Atb[max], Atb[i]];
-    if (Math.abs(AtA[i][i]) < 1e-9) return null;
-    for (let r = i+1; r < cols; r++) {
-      const f = AtA[r][i] / AtA[i][i];
-      for (let c = i; c < cols; c++) AtA[r][c] -= f * AtA[i][c];
-      Atb[r] -= f * Atb[i];
-    }
-  }
-  const x = new Array(cols).fill(0);
-  for (let i = cols-1; i >= 0; i--) {
-    let s = Atb[i];
-    for (let j = i+1; j < cols; j++) s -= AtA[i][j] * x[j];
-    x[i] = s / AtA[i][i];
-  }
-  return x;
+document.getElementById('checkBtn').onclick = checkStability;
+
+// ---------------- пример домика ----------------
+function loadDemo() {
+  clearAll();
+  // фундамент
+  addPart('foundation', { x: -1, y: 0, z: -1 });
+  addPart('foundation', { x: 1, y: 0, z: -1 });
+  addPart('foundation', { x: -1, y: 0, z: 1 });
+  addPart('foundation', { x: 1, y: 0, z: 1 });
+  // стены
+  addPart('wall', { x: -1, y: 0, z: -1 });
+  addPart('wall', { x: 1, y: 0, z: -1 });
+  addPart('wall', { x: -1, y: 0, z: 1 });
+  addPart('wall', { x: 1, y: 0, z: 1 });
+  // пол
+  addPart('floor', { x: 0, y: 0, z: 0 });
+  // крыша
+  addPart('roof', { x: 0, y: 0, z: 0 });
+  // дверь и окно
+  addPart('door', { x: 0, y: 0, z: 1 });
+  addPart('window', { x: -1, y: 0, z: 1 });
+  // труба
+  addPart('chimney', { x: 1, y: 0, z: -1 });
+  // украшения
+  addPart('tree', { x: -3, y: 0, z: -3 });
+  addPart('lamp', { x: 3, y: 0, z: 2 });
+  addPart('flower', { x: 2, y: 0, z: 2 });
+  addPart('fence', { x: -3, y: 0, z: 2 });
+  showEditor();
+  checkStability();
 }
 
-// ---------------- режимы ----------------
-function setMode(m) {
-  mode = m; pendingStart = null;
-  ['node','member','support','load','delete','orbit'].forEach(id => {
-    const el = document.getElementById('mode' + id[0].toUpperCase() + id.slice(1));
-    if (el) el.classList.toggle('active', id === m);
-  });
-  controls.enabled = (m === 'orbit');
-}
-document.getElementById('modeNode').onclick = () => setMode('node');
-document.getElementById('modeMember').onclick = () => setMode('member');
-document.getElementById('modeSupport').onclick = () => setMode('support');
-document.getElementById('modeLoad').onclick = () => setMode('load');
-document.getElementById('modeDelete').onclick = () => setMode('delete');
-document.getElementById('modeOrbit').onclick = () => setMode('orbit');
-
-function setPlane(type) {
-  planeType = type;
-  ['Ground','X','Z'].forEach(id => {
-    document.getElementById('plane' + id).classList.toggle('active',
-      (id === 'Ground' && type === 'ground') ||
-      (id === 'X' && type === 'x') ||
-      (id === 'Z' && type === 'z'));
-  });
-  updatePlaneHelper();
-}
-document.getElementById('planeGround').onclick = () => setPlane('ground');
-document.getElementById('planeX').onclick = () => setPlane('x');
-document.getElementById('planeZ').onclick = () => setPlane('z');
-
-document.getElementById('applyLoad').onclick = () => {
-  if (selectedNode === null) { msg.textContent = 'Сначала выберите узел в режиме «Нагрузка»'; return; }
-  const x = parseFloat(document.getElementById('loadX').value) || 0;
-  const y = parseFloat(document.getElementById('loadY').value) || 0;
-  const z = parseFloat(document.getElementById('loadZ').value) || 0;
-  nodes[selectedNode].load.set(x, -y, z);
-  msg.textContent = 'Нагрузка применена к узлу #' + selectedNode;
-};
-document.getElementById('clearLoad').onclick = () => {
-  if (selectedNode === null) return;
-  nodes[selectedNode].load.set(0, 0, 0);
-  msg.textContent = 'Нагрузка снята';
-};
-document.getElementById('randomLoad').onclick = () => {
-  if (!nodes.length) { msg.textContent = 'Сначала поставьте узлы'; return; }
-  nodes.forEach((n, i) => {
-    if (i % 2 === 0 && !n.support) {
-      n.load.set((Math.random()-0.5)*10, -5 - Math.random()*15, (Math.random()-0.5)*10);
-    }
-  });
-  msg.textContent = 'Случайная нагрузка задана ✓';
-};
-document.getElementById('calc').onclick = solve;
-
-// ---------------- сериализация ----------------
+// ---------------- сохранение ----------------
+let currentProjectId = null;
 function serialize() {
   return {
-    nodes: nodes.map(n => ({ x: n.pos.x, y: n.pos.y, z: n.pos.z, support: n.support, loadX: n.load.x, loadY: -n.load.y, loadZ: n.load.z })),
-    members: members.map(m => ({ a: m.a, b: m.b }))
+    parts: parts.map(p => ({ type: p.type, x: p.pos.x, y: p.pos.y, z: p.pos.z }))
   };
 }
 function deserialize(data) {
-  nodes = (data.nodes || []).map(n => ({
-    pos: new THREE.Vector3(n.x, n.y, n.z),
-    support: n.support || 0,
-    load: new THREE.Vector3(n.loadX || 0, -(n.loadY || 0), n.loadZ || 0)
-  }));
-  members = (data.members || []).map(m => ({ a: m.a, b: m.b, force: 0, stress: 0, mesh: null }));
-  rebuildScene();
+  clearAll();
+  (data.parts || []).forEach(p => {
+    const info = PART_INFO[p.type];
+    if (!info) return;
+    const newPart = {
+      type: p.type,
+      pos: new THREE.Vector3(p.x, p.y, p.z),
+      structural: info.structural,
+      mesh: null
+    };
+    newPart.mesh = makeMesh(p.type, newPart.pos);
+    parts.push(newPart);
+  });
+  updateHud();
 }
-
-// ---------------- пример фермы ----------------
-function loadDemo() {
-  nodes = [
-    { pos: new THREE.Vector3(-4, 0, 0), support: 1, load: new THREE.Vector3(0, 0, 0) },
-    { pos: new THREE.Vector3( 4, 0, 0), support: 2, load: new THREE.Vector3(0, 0, 0) },
-    { pos: new THREE.Vector3( 0, 3, 0), support: 0, load: new THREE.Vector3(0, -10, 0) },
-  ];
-  members = [
-    { a: 0, b: 2, force: 0, stress: 0, mesh: null },
-    { a: 1, b: 2, force: 0, stress: 0, mesh: null },
-    { a: 0, b: 1, force: 0, stress: 0, mesh: null },
-  ];
-  rebuildScene();
-  showEditor();
-  solve();
-}
-
-// ---------------- сохранение проектов ----------------
-let currentProjectId = null;
 
 document.getElementById('save').onclick = () => {
-  const name = prompt('Название конструкции:', 'Новая ферма');
+  const name = prompt('Название домика:', 'Мой домик');
   if (name === null) return;
-  const id = currentProjectId || ('p_' + Date.now());
+  const id = currentProjectId || ('h_' + Date.now());
   currentProjectId = id;
-  const all = JSON.parse(localStorage.getItem('archimath_projects') || '{}');
+  const all = JSON.parse(localStorage.getItem('archimath_houses') || '{}');
   all[id] = { name: name || 'Без названия', date: Date.now(), data: serialize() };
-  localStorage.setItem('archimath_projects', JSON.stringify(all));
-  msg.textContent = 'Сохранено ✓';
+  localStorage.setItem('archimath_houses', JSON.stringify(all));
+  msg.textContent = 'Домик сохранён ✓';
   renderSavedList();
 };
 
 document.getElementById('clear').onclick = () => {
-  nodes = []; members = []; selectedNode = null; pendingStart = null;
+  clearAll();
   currentProjectId = null;
-  rebuildScene();
   msg.textContent = '';
 };
 
@@ -722,7 +746,7 @@ document.getElementById('exportBtn').onclick = () => {
   const blob = new Blob([JSON.stringify(serialize(), null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = 'archimath-3d.json'; a.click();
+  a.href = url; a.download = 'archimath-house.json'; a.click();
   URL.revokeObjectURL(url);
 };
 document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
@@ -733,41 +757,12 @@ document.getElementById('importFile').onchange = (e) => {
     try {
       const data = JSON.parse(reader.result);
       deserialize(data);
-      msg.textContent = 'Импортировано ✓';
+      msgtextContent = 'Импортировано ✓';
     } catch { msg.textContent = 'Ошибка JSON'; }
   };
   reader.readAsText(f);
   e.target.value = '';
 };
-
-// ---------------- задания ----------------
-const tasks = [
-  { id: 't1', title: '1. Простая ферма', desc: '3 узла, 2 стержня, 2 шарнира, нагрузка 10 кН.' },
-  { id: 't2', title: '2. Мост', desc: '≥4 узлов, ≥5 стержней, устойчиво.' },
-  { id: 't3', title: '3. Ветер', desc: 'Горизонтальная нагрузка X или Z, устойчиво.' },
-  { id: 't4', title: '4. Ролик', desc: 'Используйте фиолетовую опору-ролик.' },
-  { id: 't5', title: '5. Оптимизация', desc: '≤6 стержней, нагрузка ≥20 кН.' }
-];
-function renderTasks() {
-  document.getElementById('tasks').innerHTML = tasks.map(t => `
-    <div class="task" id="task_${t.id}"><h3>${t.title}</h3><div>${t.desc}</div></div>
-  `).join('');
-}
-function checkTasks() {
-  const done = {};
-  const supCount = nodes.filter(n => n.support === 1).length;
-  const rollerCount = nodes.filter(n => n.support === 2).length;
-  const hasHoriz = nodes.some(n => Math.abs(n.load.x) > 0 || Math.abs(n.load.z) > 0);
-  done['t1'] = nodes.length === 3 && members.length === 2 && supCount === 2 && !members.some(m => m.stress > 1);
-  done['t2'] = nodes.length >= 4 && members.length >= 5 && !members.some(m => m.stress > 1);
-  done['t3'] = hasHoriz && !members.some(m => m.stress > 1);
-  done['t4'] = rollerCount >= 1;
-  done['t5'] = members.length <= 6 && !members.some(m => m.stress > 1) && nodes.some(n => Math.abs(n.load.y) >= 20);
-  tasks.forEach(t => {
-    const el = document.getElementById('task_' + t.id);
-    if (el) el.classList.toggle('done', !!done[t.id]);
-  });
-}
 
 // ---------------- обложка ----------------
 function showCover() {
@@ -782,8 +777,8 @@ function showEditor() {
   resize();
 }
 document.getElementById('newProject').onclick = () => {
-  nodes = []; members = []; currentProjectId = null;
-  rebuildScene();
+  clearAll();
+  currentProjectId = null;
   showEditor();
   msg.textContent = '';
 };
@@ -792,13 +787,13 @@ document.getElementById('backToCover').onclick = showCover;
 
 function renderSavedList() {
   const container = document.getElementById('savedList');
-  const all = JSON.parse(localStorage.getItem('archimath_projects') || '{}');
+  const all = JSON.parse(localStorage.getItem('archimath_houses') || '{}');
   const entries = Object.entries(all).sort((a,b) => b[1].date - a[1].date);
   if (!entries.length) {
-    container.innerHTML = '<h2>Сохранённые проекты</h2><div style="font-size:12px;color:#64748b">Пока пусто — создайте первую конструкцию.</div>';
+    container.innerHTML = '<h2>Сохранённые домики</h2><div style="font-size:12px;color:#64748b">Пока пусто — постройте первый.</div>';
     return;
   }
-  container.innerHTML = '<h2>Сохранённые проекты</h2>' + entries.map(([id, p]) => `
+  container.innerHTML = '<h2>Сохранённые домики</h2>' + entries.map(([id, p]) => `
     <div class="saved-item">
       <div class="grow">
         <div class="name">${p.name}</div>
@@ -811,20 +806,20 @@ function renderSavedList() {
 
   container.querySelectorAll('[data-open]').forEach(btn => {
     btn.onclick = () => {
-      const all = JSON.parse(localStorage.getItem('archimath_projects') || '{}');
+      const all = JSON.parse(localStorage.getItem('archimath_houses') || '{}');
       const p = all[btn.dataset.open];
       if (!p) return;
       currentProjectId = btn.dataset.open;
       deserialize(p.data);
       showEditor();
-      msg.textContent = 'Проект загружен: ' + p.name;
+      msg.textContent = 'Домик загружен: ' + p.name;
     };
   });
   container.querySelectorAll('[data-del]').forEach(btn => {
     btn.onclick = () => {
-      const all = JSON.parse(localStorage.getItem('archimath_projects') || '{}');
+      const all = JSON.parse(localStorage.getItem('archimath_houses') || '{}');
       delete all[btn.dataset.del];
-      localStorage.setItem('archimath_projects', JSON.stringify(all));
+      localStorage.setItem('archimath_houses', JSON.stringify(all));
       renderSavedList();
     };
   });
@@ -840,7 +835,7 @@ function applyGraphics() {
     el1.classList.toggle('active', lowGraphics);
   }
   if (el2) {
-    el2.textContent = lowGraphics ? '⚙ Графика: низкая (вкл)' : '⚙ Уменьшить графику';
+    el2.textContent = lowGraphics ? '⚙ Слабый телефон (вкл)' : '⚙ Слабый телефон';
     el2.classList.toggle('active', lowGraphics);
   }
 }
@@ -853,18 +848,24 @@ function toggleLowGfx() {
 document.getElementById('lowGfx').onclick = toggleLowGfx;
 document.getElementById('lowGfxCover').onclick = toggleLowGfx;
 
-// ---------------- запуск ----------------
+// ---------------- resize и цикл ----------------
+function resize() {
+  const w = canvasWrap.clientWidth, h = canvasWrap.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+window.addEventListener('resize', resize);
+
 function animate() {
   requestAnimationFrame(animate);
   controls.update();
   renderer.render(scene, camera);
 }
 
-renderTasks();
-updatePlaneHelper();
-applyGraphics();
 renderSavedList();
 loadBgImage();
+applyGraphics();
 resize();
 animate();
 </script>
