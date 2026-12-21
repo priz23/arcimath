@@ -3,95 +3,185 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>ARCHIMATH 3D — бета 3</title>
+<title>ARCHIMATH 3D — бета 4</title>
 <style>
+  :root {
+    --bg: #0b1220;
+    --panel: rgba(15, 23, 42, 0.92);
+    --card: rgba(30, 41, 59, 0.9);
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #facc15;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text);
+  }
 
+  /* фон-обои */
+  #bgLayer {
+    position: fixed; inset: 0; z-index: 0;
+    background: radial-gradient(1200px 800px at 20% 10%, #1e3a8a 0%, #0b1220 55%, #020617 100%);
+    background-size: cover; background-position: center;
+    transition: background-image .4s ease, filter .3s ease;
+  }
+  #bgLayer::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(2,6,23,.25), rgba(2,6,23,.65));
+  }
+
+  /* обложка */
   #cover {
-    position: fixed; inset: 0; z-index: 50;
+    position: fixed; inset: 0; z-index: 20;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 24px; background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
-    overflow-y: auto;
+    padding: 24px; overflow-y: auto;
   }
-  #cover h1 { font-size: 28px; margin: 0 0 4px; color: #38bdf8; letter-spacing: 1px; }
-  #cover p { font-size: 13px; color: #94a3b8; margin: 0 0 20px; text-align: center; }
-  #cover .cover-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; }
-  #cover button {
-    min-height: 48px; border: none; border-radius: 12px; font-size: 14px;
-    background: #334155; color: #e2e8f0; cursor: pointer; padding: 10px;
+  .cover-card {
+    width: 100%; max-width: 440px;
+    background: rgba(15, 23, 42, .72);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(56, 189, 248, .25);
+    border-radius: 24px; padding: 26px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.55);
   }
-  #cover button.primary { background: #22c55e; color: #0f172a; font-weight: 700; }
-  #cover button.small { min-height: 36px; font-size: 12px; background: #1e293b; border: 1px solid #334155; }
+  .logo {
+    font-size: 34px; font-weight: 800; letter-spacing: 2px; text-align: center;
+    background: linear-gradient(90deg, #38bdf8, #a78bfa, #22c55e);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    margin: 0 0 6px;
+  }
+  .slogan { text-align: center; font-size: 13px; color: var(--muted); margin: 0 0 22px; letter-spacing: 1px; }
+  .cover-actions { display: flex; flex-direction: column; gap: 10px; }
+  button {
+    border: none; border-radius: 12px; cursor: pointer; font-family: inherit;
+    transition: transform .08s ease, background .2s ease, box-shadow .2s ease;
+  }
+  button:active { transform: scale(.97); }
+  .big-btn {
+    min-height: 52px; font-size: 15px; font-weight: 700; color: #052e16;
+    background: linear-gradient(135deg, #4ade80, #22c55e);
+    box-shadow: 0 8px 24px rgba(34,197,94,.35);
+  }
+  .ghost-btn {
+    min-height: 42px; font-size: 13px; color: var(--text);
+    background: rgba(51,65,85,.7); border: 1px solid rgba(148,163,184,.25);
+  }
+  .ghost-btn.active { background: rgba(56,189,248,.2); border-color: var(--accent); color: var(--accent); }
 
-  .saved-list { width: 100%; max-width: 360px; margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
-  .saved-list h2 { font-size: 13px; color: #94a3b8; margin: 0 0 2px; }
+  .saved-list { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .saved-list h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin: 0 0 4px; }
   .saved-item {
-    display: flex; gap: 6px; align-items: center;
-    background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 8px;
+    display: flex; gap: 8px; align-items: center; padding: 10px;
+    background: rgba(30,41,59,.75); border: 1px solid rgba(71,85,105,.5); border-radius: 14px;
   }
-  .saved-item .name { flex: 1; font-size: 13px; }
-  .saved-item .meta { font-size: 10px; color: #64748b; }
-  .saved-item button { min-height: 32px; font-size: 11px; padding: 4px 8px; flex: none; }
-  .saved-item button.open { background: #38bdf8; color: #0f172a; font-weight: 600; }
-  .saved-item button.del { background: #ef4444; color: #fff; }
+  .saved-item .name { font-size: 13px; font-weight: 600; }
+  .saved-item .meta { font-size: 10px; color: var(--muted); }
+  .saved-item .grow { flex: 1; min-width: 0; }
+  .saved-item button { padding: 7px 10px; font-size: 11px; flex: none; border-radius: 9px; }
+  .open-btn { background: var(--accent); color: #0b1220; font-weight: 700; }
+  .del-btn { background: var(--red); color: #fff; }
 
-  #app { display: flex; height: 100%; }
+  /* редактор */
+  #app { position: relative; z-index: 10; display: none; height: 100%; }
+  #app.show { display: flex; }
   #canvasWrap { flex: 1; position: relative; touch-action: none; }
-  canvas { display: block; width: 100%; height: 100%; background: #0f172a; }
+  canvas { display: block; width: 100%; height: 100%; }
   #panel {
-    width: 320px; background: #1e293b; color: #e2e8f0; padding: 12px;
-    display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
+    width: 330px; background: var(--panel); backdrop-filter: blur(12px);
+    color: var(--text); padding: 12px;
+    display: flex; flex-direction: column; gap: 9px; overflow-y: auto;
+    border-left: 1px solid rgba(56,189,248,.15);
+    z-index: 5;
   }
-  #panel h1 { font-size: 16px; margin: 0; color: #38bdf8; }
-  #panel p { font-size: 11px; margin: 0; color: #94a3b8; }
+  #panel h1 { font-size: 16px; margin: 0; color: var(--accent); }
+  #panel p { font-size: 11px; margin: 0; color: var(--muted); }
   .row { display: flex; gap: 6px; flex-wrap: wrap; }
   #panel button {
-    flex: 1; min-height: 40px; padding: 6px; border: none; border-radius: 8px;
-    background: #334155; color: #e2e8f0; font-size: 12px; cursor: pointer;
+    flex: 1; min-height: 40px; padding: 6px; background: rgba(51,65,85,.85);
+    color: var(--text); font-size: 12px;
   }
-  #panel button.active { background: #38bdf8; color: #0f172a; font-weight: 600; }
-  #panel button.primary { background: #22c55e; color: #0f172a; font-weight: 600; }
-  #panel button.danger { background: #ef4444; color: #fff; }
-  #panel button.small { min-height: 32px; font-size: 11px; }
-  input[type=number] { width: 100%; min-height: 36px; padding: 4px; border-radius: 8px;
-    border: 1px solid #475569; background: #0f172a; color: #e2e8f0; font-size: 13px; }
+  #panel button.active { background: var(--accent); color: #0b1220; font-weight: 700; }
+  #panel button.primary { background: linear-gradient(135deg,#4ade80,#22c55e); color:#052e16; font-weight:700; }
+  #panel button.danger { background: var(--red); color: #fff; }
+  #panel button.small { min-height: 34px; font-size: 11px; }
+  input[type=number] {
+    width: 100%; min-height: 36px; padding: 4px 8px; border-radius: 9px;
+    border: 1px solid #475569; background: rgba(2,6,23,.7); color: var(--text); font-size: 13px;
+  }
   input[type=file] { display: none; }
-  label { font-size: 11px; color: #94a3b8; display: block; margin-bottom: 2px; }
-  #msg { font-size: 12px; color: #fbbf24; min-height: 16px; }
-  #legend { position: absolute; left: 8px; bottom: 8px; font-size: 11px; color: #cbd5e1;
-    background: rgba(15,23,42,.75); padding: 6px 8px; border-radius: 8px; line-height: 1.5; }
-  .task { background: #0f172a; border-radius: 8px; padding: 8px; font-size: 11px; margin-top: 4px; }
-  .task.done { border: 1px solid #22c55e; }
-  .task h3 { margin: 0 0 4px; font-size: 12px; color: #38bdf8; }
-  .plane-badge { font-size: 11px; color: #38bdf8; }
+  label { font-size: 11px; color: var(--muted); display: block; margin: 0 0 3px 2px; }
+  #msg { font-size: 12px; color: var(--yellow); min-height: 16px; }
+
+  .task { background: rgba(2,6,23,.65); border-radius: 10px; padding: 8px; font-size: 11px; margin-top: 5px; }
+  .task.done { border: 1px solid var(--green); box-shadow: inset 0 0 0 1px rgba(34,197,94,.3); }
+  .task h3 { margin: 0 0 4px; font-size: 12px; color: var(--accent); }
+
+  #legend {
+    position: absolute; left: 10px; bottom: 10px; font-size: 11px; color: #cbd5e1;
+    background: rgba(2,6,23,.65); padding: 8px 10px; border-radius: 12px; line-height: 1.5;
+    border: 1px solid rgba(56,189,248,.15); pointer-events: none;
+  }
+  #hud {
+    position: absolute; left: 10px; top: 10px; font-size: 12px; color: #cbd5e1;
+    background: rgba(2,6,23,.65); padding: 8px 12px; border-radius: 12px;
+    border: 1px solid rgba(56,189,248,.15);
+  }
+  #hud b { color: var(--accent); }
+
+  /* тряска при перегрузке */
+  @keyframes shake {
+    0%,100% { transform: translate(0,0); }
+    25% { transform: translate(-4px, 2px); }
+    50% { transform: translate(4px, -2px); }
+    75% { transform: translate(-2px, -3px); }
+  }
+  #canvasWrap.shake { animation: shake .4s ease; }
+
+  /* адаптация */
   @media (max-width: 768px) {
-    #app { flex-direction: column; }
-    #panel { width: 100%; height: 48%; order: 2; }
-    #canvasWrap { order: 1; height: 52%; }
+    #app.show { flex-direction: column; }
+    #panel { width: 100%; height: 50%; order: 2; border-left: none; border-top: 1px solid rgba(56,189,248,.15); }
+    #canvasWrap { order: 1; height: 50%; }
     #legend { display: none; }
   }
-  .hidden { display: none !important; }
 </style>
 </head>
 <body>
 
+<div id="bgLayer"></div>
+
+<!-- ОБЛОЖКА -->
 <div id="cover">
-  <h1>ARCHIMATH 3D</h1>
-  <p>Строй. Считай. Не падай.</p>
-  <div class="cover-actions">
-    <button id="newProject" class="primary">➕ Создать новую конструкцию</button>
-    <button id="lowGfxCover" class="small">⚙ Уменьшить графику (для слабых устройств)</button>
+  <div class="cover-card">
+    <h1 class="logo">ARCHIMATH</h1>
+    <p class="slogan">СТРОЙ · СЧИТАЙ · НЕ ПАДАЙ</p>
+    <div class="cover-actions">
+      <button id="newProject" class="big-btn">➕ Новая конструкция</button>
+      <button id="demoProject" class="ghost-btn">🚀 Загрузить пример фермы</button>
+      <button id="lowGfxCover" class="ghost-btn">⚙ Уменьшить графику</button>
+      <button id="bgChooseCover" class="ghost-btn">🖼 Свои обои</button>
+      <input id="bgFile" type="file" accept="image/*">
+    </div>
+    <div class="saved-list" id="savedList"></div>
   </div>
-  <div class="saved-list" id="savedList"></div>
 </div>
 
-<div id="app" class="hidden">
+<!-- РЕДАКТОР -->
+<div id="app">
   <div id="canvasWrap">
+    <div id="hud">Узлов: <b id="hudNodes">0</b> · Стержней: <b id="hudMembers">0</b></div>
     <div id="legend">
-      Синий — растяжение · Красный — сжатие<br>
-      Жёлтый — перегруз · Зелёный узел — шарнир<br>
-      Фиолетовый — ролик · Вращение — «Вращение»
+      <span style="color:#3b82f6">●</span> растяжение ·
+      <span style="color:#ef4444">●</span> сжатие ·
+      <span style="color:#facc15">●</span> перегруз<br>
+      <span style="color:#22c55e">●</span> шарнир ·
+      <span style="color:#a855f7">●</span> ролик ·
+      вращение — «Вращение»
     </div>
   </div>
   <div id="panel">
@@ -100,7 +190,7 @@
       <button id="lowGfx" class="small">⚙ Графика</button>
     </div>
     <h1>ARCHIMATH 3D</h1>
-    <p>Клик по пустому месту ставит узел на выбранную плоскость.</p>
+    <p>Клик по пустому месту — узел на выбранной плоскости.</p>
 
     <div class="row">
       <button id="modeNode" class="active">Узел</button>
@@ -116,15 +206,15 @@
     <div>
       <label>Плоскость установки узлов</label>
       <div class="row">
-        <button id="planeGround" class="small active">Пол (y=0)</button>
+        <button id="planeGround" class="small active">Пол y=0</button>
         <button id="planeX" class="small">Стена X=0</button>
         <button id="planeZ" class="small">Стена Z=0</button>
       </div>
-      <div class="plane-badge" id="planeBadge">Сейчас: пол y=0</div>
+      <div style="font-size:11px;color:var(--accent);margin-top:3px" id="planeBadge">Сейчас: пол y=0</div>
     </div>
 
     <div>
-      <label>Вертикальная нагрузка (кН, вниз)</label>
+      <label>Вертикальная (кН, вниз)</label>
       <input id="loadY" type="number" value="10" step="1">
       <label style="margin-top:4px">Горизонтальная X (кН)</label>
       <input id="loadX" type="number" value="0" step="1">
@@ -133,6 +223,7 @@
       <div class="row" style="margin-top:6px">
         <button id="applyLoad" class="small">К узлу</button>
         <button id="clearLoad" class="small">Снять</button>
+        <button id="randomLoad" class="small">Случайная</button>
       </div>
     </div>
 
@@ -168,22 +259,53 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const msg = document.getElementById('msg');
 const cover = document.getElementById('cover');
 const appEl = document.getElementById('app');
+const canvasWrap = document.getElementById('canvasWrap');
+const bgLayer = document.getElementById('bgLayer');
 
 let lowGraphics = localStorage.getItem('archimath_lowgfx') === '1';
+let sceneTheme = 'dark';
+let selectedMemberIndex = null;
+let isShaking = false;
 
-const wrap = document.getElementById('canvasWrap');
+// ---------------- фон-обои ----------------
+function loadBgImage() {
+  const img = localStorage.getItem('archimath_bg');
+  if (img) {
+    bgLayer.style.backgroundImage = `url(${img})`;
+    bgLayer.style.filter = 'brightness(.55) saturate(1.1)';
+  } else {
+    bgLayer.style.backgroundImage = '';
+    bgLayer.style.filter = '';
+  }
+}
+function chooseBg() { document.getElementById('bgFile').click(); }
+document.getElementById('bgChooseCover').onclick = chooseBg;
+document.getElementById('bgFile').onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    localStorage.setItem('archimath_bg', reader.result);
+    loadBgImage();
+    msg.textContent = 'Обои обновлены ✓';
+  };
+  reader.readAsDataURL(f);
+};
+
+// ---------------- сцена ----------------
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0f172a);
+scene.background = null; // прозрачный, виден фон-обои
 
-const camera = new THREE.PerspectiveCamera(60, wrap.clientWidth / wrap.clientHeight, 0.1, 1000);
-camera.position.set(12, 10, 14);
+const camera = new THREE.PerspectiveCamera(60, canvasWrap.clientWidth / canvasWrap.clientHeight, 0.1, 1000);
+camera.position.set(14, 11, 16);
 
 const renderer = new THREE.WebGLRenderer({
   antialias: !lowGraphics,
+  alpha: true,
   powerPreference: lowGraphics ? 'low-power' : 'high-performance'
 });
-renderer.setSize(wrap.clientWidth, wrap.clientHeight);
-wrap.appendChild(renderer.domElement);
+renderer.setSize(canvasWrap.clientWidth, canvasWrap.clientHeight);
+renderer.setClearColor(0x000000, 0);
+canvasWrap.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -191,13 +313,31 @@ controls.dampingFactor = 0.08;
 controls.target.set(0, 2, 0);
 controls.enabled = false;
 
-scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-const dir = new THREE.DirectionalLight(0xffffff, 1.1);
-dir.position.set(10, 20, 10); scene.add(dir);
+// освещение
+scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+const dir = new THREE.DirectionalLight(0xffffff, 1.15);
+dir.position.set(12, 22, 12); scene.add(dir);
+const dir2 = new THREE.DirectionalLight(0x88aaff, 0.45);
+dir2.position.set(-10, -4, -10); scene.add(dir2);
 
-const grid = new THREE.GridHelper(40, 40, 0x334155, 0x1e293b);
-scene.add(grid);
-scene.add(new THREE.AxesHelper(4));
+// красивый пол: сетка + подсветка
+const floorGroup = new THREE.Group();
+scene.add(floorGroup);
+
+const grid = new THREE.GridHelper(60, 60, 0x38bdf8, 0x1e3a8a);
+grid.material.transparent = true;
+grid.material.opacity = 0.55;
+floorGroup.add(grid);
+
+const grid2 = new THREE.GridHelper(60, 12, 0x22c55e, 0x0ea5e9);
+grid2.position.y = 0.01;
+grid2.material.transparent = true;
+grid2.material.opacity = 0.35;
+floorGroup.add(grid2);
+
+const axes = new THREE.AxesHelper(4);
+axes.position.y = 0.02;
+scene.add(axes);
 
 let planeHelper = null;
 let planeType = 'ground';
@@ -209,17 +349,20 @@ function updatePlaneHelper() {
     planeHelper.material.dispose();
     planeHelper = null;
   }
-  const geo = new THREE.PlaneGeometry(20, 20);
-  const mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.06, side: THREE.DoubleSide });
+  const geo = new THREE.PlaneGeometry(24, 24);
+  const mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.07, side: THREE.DoubleSide });
   planeHelper = new THREE.Mesh(geo, mat);
   if (planeType === 'ground') planeHelper.rotation.x = -Math.PI / 2;
   else if (planeType === 'x') planeHelper.rotation.y = Math.PI / 2;
   scene.add(planeHelper);
-  document.getElementById('planeBadge').textContent =
+
+  const badge = document.getElementById('planeBadge');
+  badge.textContent =
     planeType === 'ground' ? 'Сейчас: пол y=0' :
     planeType === 'x' ? 'Сейчас: стена X=0' : 'Сейчас: стена Z=0';
 }
 
+// ---------------- данные ----------------
 let nodes = [];
 let members = [];
 let mode = 'node';
@@ -230,18 +373,27 @@ const structureGroup = new THREE.Group();
 scene.add(structureGroup);
 
 function resize() {
-  const w = wrap.clientWidth, h = wrap.clientHeight;
+  const w = canvasWrap.clientWidth, h = canvasWrap.clientHeight;
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h);
 }
 window.addEventListener('resize', resize);
 
+function updateHud() {
+  document.getElementById('hudNodes').textContent = nodes.length;
+  document.getElementById('hudMembers').textContent = members.length;
+}
+
 function createNodeMesh(node, index) {
   const seg = lowGraphics ? 8 : 20;
-  const geo = new THREE.SphereGeometry(0.35, seg, seg);
+  const geo = new THREE.SphereGeometry(0.36, seg, seg);
   const color = node.support === 1 ? 0x22c55e : node.support === 2 ? 0xa855f7 : 0xe2e8f0;
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.4 });
+  const mat = new THREE.MeshStandardMaterial({
+    color, roughness: 0.35, metalness: 0.15,
+    emissive: index === selectedNode ? 0x38bdf8 : 0x000000,
+    emissiveIntensity: index === selectedNode ? 0.8 : 0
+  });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.copy(node.pos);
   mesh.userData.nodeIndex = index;
@@ -249,16 +401,21 @@ function createNodeMesh(node, index) {
   return mesh;
 }
 
-function createMemberMesh(a, b) {
+function createMemberMesh(a, b, index) {
   const dirV = new THREE.Vector3().subVectors(b.pos, a.pos);
   const len = dirV.length();
   const seg = lowGraphics ? 4 : 8;
-  const geo = new THREE.CylinderGeometry(0.08, 0.08, len, seg);
+  const geo = new THREE.CylinderGeometry(0.085, 0.085, len, seg);
   geo.translate(0, len / 2, 0);
-  const mat = new THREE.MeshStandardMaterial({ color: 0x64748b });
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x64748b, roughness: 0.5, metalness: 0.2,
+    emissive: index === selectedMemberIndex ? 0x38bdf8 : 0x000000,
+    emissiveIntensity: index === selectedMemberIndex ? 0.7 : 0
+  });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.copy(a.pos);
   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirV.clone().normalize());
+  mesh.userData.memberIndex = index;
   structureGroup.add(mesh);
   return mesh;
 }
@@ -275,8 +432,9 @@ function clearScene() {
 function rebuildScene() {
   clearScene();
   nodes.forEach((n, i) => { nodeMeshes.push(createNodeMesh(n, i)); });
-  members.forEach(m => { m.mesh = createMemberMesh(nodes[m.a], nodes[m.b]); });
+  members.forEach((m, i) => { m.mesh = createMemberMesh(nodes[m.a], nodes[m.b], i); });
   updateMemberColors();
+  updateHud();
 }
 
 function updateMemberColors() {
@@ -289,6 +447,7 @@ function updateMemberColors() {
   });
 }
 
+// ---------------- рейкаст ----------------
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
@@ -298,13 +457,15 @@ function onPointerDown(e) {
   pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
-  const hits = raycaster.intersectObjects(nodeMeshes);
+
+  // сначала узлы
+  const nodeHits = raycaster.intersectObjects(nodeMeshes);
   if (mode === 'orbit') return;
 
-  if (hits.length > 0) {
-    const idx = hits[0].object.userData.nodeIndex;
+  if (nodeHits.length > 0) {
+    const idx = nodeHits[0].object.userData.nodeIndex;
     if (mode === 'member') {
-      if (pendingStart === null) pendingStart = idx;
+      if (pendingStart === null) { pendingStart = idx; }
       else if (pendingStart !== idx) {
         if (!members.some(m => (m.a===pendingStart&&m.b===idx)||(m.a===idx&&m.b===pendingStart)))
           members.push({ a: pendingStart, b: idx, force: 0, stress: 0, mesh: null });
@@ -316,6 +477,8 @@ function onPointerDown(e) {
       rebuildScene();
     } else if (mode === 'load') {
       selectedNode = idx;
+      rebuildScene();
+      msg.textContent = 'Выбран узел #' + idx;
     } else if (mode === 'delete') {
       members = members.filter(m => m.a !== idx && m.b !== idx);
       nodes.splice(idx, 1);
@@ -326,11 +489,24 @@ function onPointerDown(e) {
     return;
   }
 
+  // удаление стержня по клику
+  if (mode === 'delete') {
+    const memberHits = raycaster.intersectObjects(structureGroup.children.filter(c => c.userData.memberIndex !== undefined));
+    if (memberHits.length > 0) {
+      const idx = memberHits[0].object.userData.memberIndex;
+      members.splice(idx, 1);
+      rebuildScene();
+      return;
+    }
+  }
+
+  // постановка узла
   if (mode === 'node') {
     let plane;
     if (planeType === 'ground') plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     else if (planeType === 'x') plane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
     else plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+
     const point = new THREE.Vector3();
     if (raycaster.ray.intersectPlane(plane, point)) {
       const snap = 0.5;
@@ -340,6 +516,7 @@ function onPointerDown(e) {
       if (planeType === 'ground') point.y = 0;
       if (planeType === 'x') point.x = 0;
       if (planeType === 'z') point.z = 0;
+
       nodes.push({ pos: point, support: 0, load: new THREE.Vector3() });
       rebuildScene();
     }
@@ -347,6 +524,7 @@ function onPointerDown(e) {
 }
 renderer.domElement.addEventListener('pointerdown', onPointerDown);
 
+// ---------------- расчёт МНК ----------------
 function solve() {
   msg.textContent = '';
   if (nodes.length < 2) { msg.textContent = 'Нужно минимум 2 узла'; return; }
@@ -380,13 +558,23 @@ function solve() {
   });
 
   const sol = solveLeastSquares(A, b);
-  if (!sol) { msg.textContent = 'Система вырождена'; return; }
+  if (!sol) { msg.textContent = 'Система вырождена — добавьте стержни/опоры'; return; }
   members.forEach((m, i) => { m.force = sol[i]; });
   const limit = 50;
   members.forEach(m => { m.stress = Math.abs(m.force) / limit; });
   updateMemberColors();
-  msg.textContent = members.some(m => m.stress > 1) ? '⚠ Перегрузка!' : '✓ Конструкция устойчива';
+
+  const over = members.some(m => m.stress > 1);
+  msg.textContent = over ? '⚠ Перегрузка!' : '✓ Конструкция устойчива';
+  if (over) shakeScene();
   checkTasks();
+}
+
+function shakeScene() {
+  if (isShaking) return;
+  isShaking = true;
+  canvasWrap.classList.add('shake');
+  setTimeout(() => { canvasWrap.classList.remove('shake'); isShaking = false; }, 420);
 }
 
 function solveLeastSquares(A, b) {
@@ -420,6 +608,7 @@ function solveLeastSquares(A, b) {
   return x;
 }
 
+// ---------------- режимы ----------------
 function setMode(m) {
   mode = m; pendingStart = null;
   ['node','member','support','load','delete','orbit'].forEach(id => {
@@ -450,19 +639,30 @@ document.getElementById('planeX').onclick = () => setPlane('x');
 document.getElementById('planeZ').onclick = () => setPlane('z');
 
 document.getElementById('applyLoad').onclick = () => {
-  if (selectedNode === null) { msg.textContent = 'Выберите узел'; return; }
+  if (selectedNode === null) { msg.textContent = 'Сначала выберите узел в режиме «Нагрузка»'; return; }
   const x = parseFloat(document.getElementById('loadX').value) || 0;
   const y = parseFloat(document.getElementById('loadY').value) || 0;
   const z = parseFloat(document.getElementById('loadZ').value) || 0;
   nodes[selectedNode].load.set(x, -y, z);
-  msg.textContent = 'Нагрузка применена';
+  msg.textContent = 'Нагрузка применена к узлу #' + selectedNode;
 };
 document.getElementById('clearLoad').onclick = () => {
   if (selectedNode === null) return;
   nodes[selectedNode].load.set(0, 0, 0);
+  msg.textContent = 'Нагрузка снята';
+};
+document.getElementById('randomLoad').onclick = () => {
+  if (!nodes.length) { msg.textContent = 'Сначала поставьте узлы'; return; }
+  nodes.forEach((n, i) => {
+    if (i % 2 === 0 && !n.support) {
+      n.load.set((Math.random()-0.5)*10, -5 - Math.random()*15, (Math.random()-0.5)*10);
+    }
+  });
+  msg.textContent = 'Случайная нагрузка задана ✓';
 };
 document.getElementById('calc').onclick = solve;
 
+// ---------------- сериализация ----------------
 function serialize() {
   return {
     nodes: nodes.map(n => ({ x: n.pos.x, y: n.pos.y, z: n.pos.z, support: n.support, loadX: n.load.x, loadY: -n.load.y, loadZ: n.load.z })),
@@ -470,15 +670,33 @@ function serialize() {
   };
 }
 function deserialize(data) {
-  nodes = data.nodes.map(n => ({
+  nodes = (data.nodes || []).map(n => ({
     pos: new THREE.Vector3(n.x, n.y, n.z),
-    support: n.support,
+    support: n.support || 0,
     load: new THREE.Vector3(n.loadX || 0, -(n.loadY || 0), n.loadZ || 0)
   }));
-  members = data.members.map(m => ({ a: m.a, b: m.b, force: 0, stress: 0, mesh: null }));
+  members = (data.members || []).map(m => ({ a: m.a, b: m.b, force: 0, stress: 0, mesh: null }));
   rebuildScene();
 }
 
+// ---------------- пример фермы ----------------
+function loadDemo() {
+  nodes = [
+    { pos: new THREE.Vector3(-4, 0, 0), support: 1, load: new THREE.Vector3(0, 0, 0) },
+    { pos: new THREE.Vector3( 4, 0, 0), support: 2, load: new THREE.Vector3(0, 0, 0) },
+    { pos: new THREE.Vector3( 0, 3, 0), support: 0, load: new THREE.Vector3(0, -10, 0) },
+  ];
+  members = [
+    { a: 0, b: 2, force: 0, stress: 0, mesh: null },
+    { a: 1, b: 2, force: 0, stress: 0, mesh: null },
+    { a: 0, b: 1, force: 0, stress: 0, mesh: null },
+  ];
+  rebuildScene();
+  showEditor();
+  solve();
+}
+
+// ---------------- сохранение проектов ----------------
 let currentProjectId = null;
 
 document.getElementById('save').onclick = () => {
@@ -522,6 +740,7 @@ document.getElementById('importFile').onchange = (e) => {
   e.target.value = '';
 };
 
+// ---------------- задания ----------------
 const tasks = [
   { id: 't1', title: '1. Простая ферма', desc: '3 узла, 2 стержня, 2 шарнира, нагрузка 10 кН.' },
   { id: 't2', title: '2. Мост', desc: '≥4 узлов, ≥5 стержней, устойчиво.' },
@@ -550,14 +769,16 @@ function checkTasks() {
   });
 }
 
+// ---------------- обложка ----------------
 function showCover() {
-  appEl.classList.add('hidden');
-  cover.classList.remove('hidden');
+  appEl.classList.remove('show');
+  cover.style.display = 'flex';
   renderSavedList();
+  loadBgImage();
 }
 function showEditor() {
-  cover.classList.add('hidden');
-  appEl.classList.remove('hidden');
+  cover.style.display = 'none';
+  appEl.classList.add('show');
   resize();
 }
 document.getElementById('newProject').onclick = () => {
@@ -566,6 +787,7 @@ document.getElementById('newProject').onclick = () => {
   showEditor();
   msg.textContent = '';
 };
+document.getElementById('demoProject').onclick = loadDemo;
 document.getElementById('backToCover').onclick = showCover;
 
 function renderSavedList() {
@@ -578,12 +800,12 @@ function renderSavedList() {
   }
   container.innerHTML = '<h2>Сохранённые проекты</h2>' + entries.map(([id, p]) => `
     <div class="saved-item">
-      <div>
+      <div class="grow">
         <div class="name">${p.name}</div>
         <div class="meta">${new Date(p.date).toLocaleString('ru-RU')}</div>
       </div>
-      <button class="open" data-open="${id}">Открыть</button>
-      <button class="del" data-del="${id}">✕</button>
+      <button class="open-btn" data-open="${id}">Открыть</button>
+      <button class="del-btn" data-del="${id}">✕</button>
     </div>
   `).join('');
 
@@ -608,14 +830,19 @@ function renderSavedList() {
   });
 }
 
+// ---------------- графика ----------------
 function applyGraphics() {
   renderer.setPixelRatio(lowGraphics ? Math.min(window.devicePixelRatio, 1) : Math.min(window.devicePixelRatio, 2));
   const el1 = document.getElementById('lowGfx');
   const el2 = document.getElementById('lowGfxCover');
-  if (el1) el1.textContent = lowGraphics ? '⚙ Графика: низкая' : '⚙ Графика: обычная';
-  if (el2) el2.textContent = lowGraphics ? '⚙ Графика: низкая (вкл)' : '⚙ Уменьшить графику (для слабых устройств)';
-  if (el1) el1.classList.toggle('active', lowGraphics);
-  if (el2) el2.classList.toggle('active', lowGraphics);
+  if (el1) {
+    el1.textContent = lowGraphics ? '⚙ Графика: низкая' : '⚙ Графика: обычная';
+    el1.classList.toggle('active', lowGraphics);
+  }
+  if (el2) {
+    el2.textContent = lowGraphics ? '⚙ Графика: низкая (вкл)' : '⚙ Уменьшить графику';
+    el2.classList.toggle('active', lowGraphics);
+  }
 }
 function toggleLowGfx() {
   lowGraphics = !lowGraphics;
@@ -626,6 +853,7 @@ function toggleLowGfx() {
 document.getElementById('lowGfx').onclick = toggleLowGfx;
 document.getElementById('lowGfxCover').onclick = toggleLowGfx;
 
+// ---------------- запуск ----------------
 function animate() {
   requestAnimationFrame(animate);
   controls.update();
@@ -636,6 +864,7 @@ renderTasks();
 updatePlaneHelper();
 applyGraphics();
 renderSavedList();
+loadBgImage();
 resize();
 animate();
 </script>
