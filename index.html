@@ -3,96 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>ARCHIMATH HOUSE — бета</title>
+<title>ARCHIMATH HOUSE — реалистичная бета</title>
 <style>
   :root {
-    --bg: #0b1220;
-    --panel: rgba(15, 23, 42, .93);
-    --card: rgba(30, 41, 59, .88);
-    --accent: #38bdf8;
-    --green: #22c55e;
-    --red: #ef4444;
-    --yellow: #facc15;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
+    --bg: #0b1220; --panel: rgba(15, 23, 42, .93); --accent: #38bdf8;
+    --green: #22c55e; --red: #ef4444; --yellow: #facc15; --text: #e2e8f0; --muted: #94a3b8;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; height: 100%; overflow: hidden;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: var(--bg); color: var(--text);
-  }
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
 
-  #bgLayer {
-    position: fixed; inset: 0; z-index: 0;
-    background: radial-gradient(1200px 800px at 20% 10%, #1e3a8a 0%, #0b1220 55%, #020617 100%);
-    background-size: cover; background-position: center;
-    transition: background-image .4s ease, filter .3s ease;
-  }
-  #bgLayer::after {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(2,6,23,.25), rgba(2,6,23,.7));
-  }
+  #bgLayer { position: fixed; inset: 0; z-index: 0; background: radial-gradient(1200px 800px at 20% 10%, #1e3a8a 0%, #0b1220 55%, #020617 100%); background-size: cover; background-position: center; transition: background-image .4s ease, filter .3s ease; }
+  #bgLayer::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2,6,23,.25), rgba(2,6,23,.7)); }
 
-  /* обложка */
-  #cover {
-    position: fixed; inset: 0; z-index: 20;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 20px; overflow-y: auto;
-  }
-  .cover-card {
-    width: 100%; max-width: 440px;
-    background: rgba(15, 23, 42, .72);
-    backdrop-filter: blur(14px);
-    border: 1px solid rgba(56, 189, 248, .25);
-    border-radius: 24px; padding: 24px;
-    box-shadow: 0 20px 60px rgba(0,0,0,.55);
-  }
+  #cover { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+  .cover-card { width: 100%; max-width: 440px; background: rgba(15, 23, 42, .72); backdrop-filter: blur(14px); border: 1px solid rgba(56, 189, 248, .25); border-radius: 24px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.55); }
 
-  /* жёлтый мячик с улыбкой */
-  .smiley-wrap {
-    display: flex; justify-content: center; margin-bottom: 10px;
-  }
-  .smiley {
-    width: 96px; height: 96px;
-    animation: floaty 2.8s ease-in-out infinite;
-    filter: drop-shadow(0 10px 18px rgba(250, 204, 21, .35));
-  }
-  @keyframes floaty {
-    0%,100% { transform: translateY(0) rotate(-3deg); }
-    50% { transform: translateY(-8px) rotate(3deg); }
-  }
+  .smiley-wrap { display: flex; justify-content: center; margin-bottom: 10px; }
+  .smiley { width: 96px; height: 96px; animation: floaty 2.8s ease-in-out infinite; filter: drop-shadow(0 10px 18px rgba(250, 204, 21, .35)); }
+  @keyframes floaty { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
 
-  .logo {
-    font-size: 30px; font-weight: 800; letter-spacing: 2px; text-align: center;
-    background: linear-gradient(90deg, #38bdf8, #a78bfa, #22c55e);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    margin: 0 0 4px;
-  }
+  .logo { font-size: 30px; font-weight: 800; letter-spacing: 2px; text-align: center; background: linear-gradient(90deg, #38bdf8, #a78bfa, #22c55e); -webkit-background-clip: text; background-clip: text; color: transparent; margin: 0 0 4px; }
   .slogan { text-align: center; font-size: 12px; color: var(--muted); margin: 0 0 18px; letter-spacing: 1px; }
   .cover-actions { display: flex; flex-direction: column; gap: 9px; }
-  button {
-    border: none; border-radius: 12px; cursor: pointer; font-family: inherit;
-    transition: transform .08s ease, background .2s ease, box-shadow .2s ease;
-  }
+
+  button { border: none; border-radius: 12px; cursor: pointer; font-family: inherit; transition: transform .08s ease, background .2s ease, box-shadow .2s ease; }
   button:active { transform: scale(.97); }
-  .big-btn {
-    min-height: 50px; font-size: 15px; font-weight: 700; color: #052e16;
-    background: linear-gradient(135deg, #4ade80, #22c55e);
-    box-shadow: 0 8px 24px rgba(34,197,94,.35);
-  }
-  .ghost-btn {
-    min-height: 40px; font-size: 13px; color: var(--text);
-    background: rgba(51,65,85,.7); border: 1px solid rgba(148,163,184,.25);
-  }
+  .big-btn { min-height: 50px; font-size: 15px; font-weight: 700; color: #052e16; background: linear-gradient(135deg, #4ade80, #22c55e); box-shadow: 0 8px 24px rgba(34,197,94,.35); }
+  .ghost-btn { min-height: 40px; font-size: 13px; color: var(--text); background: rgba(51,65,85,.7); border: 1px solid rgba(148,163,184,.25); }
   .ghost-btn.active { background: rgba(56,189,248,.2); border-color: var(--accent); color: var(--accent); }
 
   .saved-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
   .saved-list h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin: 0 0 4px; }
-  .saved-item {
-    display: flex; gap: 8px; align-items: center; padding: 9px;
-    background: rgba(30,41,59,.75); border: 1px solid rgba(71,85,105,.5); border-radius: 14px;
-  }
+  .saved-item { display: flex; gap: 8px; align-items: center; padding: 9px; background: rgba(30,41,59,.75); border: 1px solid rgba(71,85,105,.5); border-radius: 14px; }
   .saved-item .name { font-size: 13px; font-weight: 600; }
   .saved-item .meta { font-size: 10px; color: var(--muted); }
   .saved-item .grow { flex: 1; min-width: 0; }
@@ -100,24 +42,15 @@
   .open-btn { background: var(--accent); color: #0b1220; font-weight: 700; }
   .del-btn { background: var(--red); color: #fff; }
 
-  /* редактор */
   #app { position: relative; z-index: 10; display: none; height: 100%; }
   #app.show { display: flex; }
   #canvasWrap { flex: 1; position: relative; touch-action: none; }
   canvas { display: block; width: 100%; height: 100%; }
-  #panel {
-    width: 340px; background: var(--panel); backdrop-filter: blur(12px);
-    color: var(--text); padding: 12px;
-    display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
-    border-left: 1px solid rgba(56,189,248,.15);
-  }
+  #panel { width: 340px; background: var(--panel); backdrop-filter: blur(12px); color: var(--text); padding: 12px; display: flex; flex-direction: column; gap:8px; overflow-y: auto; border-left: 1px solid rgba(56,189,248,.15); }
   #panel h1 { font-size: 15px; margin: 0; color: var(--accent); }
   #panel p { font-size: 11px; margin: 0; color: var(--muted); }
   .row { display: flex; gap: 6px; flex-wrap: wrap; }
-  #panel button {
-    flex: 1; min-height: 38px; padding: 6px; background: rgba(51,65,85,.85);
-    color: var(--text); font-size: 12px;
-  }
+  #panel button { flex: 1; min-height: 38px; padding: 6px; background: rgba(51,65,85,.85); color: var(--text); font-size: 12px; }
   #panel button.active { background: var(--accent); color: #0b1220; font-weight: 700; }
   #panel button.primary { background: linear-gradient(135deg,#4ade80,#22c55e); color:#052e16; font-weight:700; }
   #panel button.danger { background: var(--red); color: #fff; }
@@ -125,55 +58,21 @@
   label { font-size: 11px; color: var(--muted); display: block; margin: 0 0 3px 2px; }
   #msg { font-size: 12px; color: var(--yellow); min-height: 16px; }
 
-  .part-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-  }
-  .part-btn {
-    flex: none !important;
-    min-height: 54px !important;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 2px; font-size: 10px !important;
-    background: rgba(30,41,59,.85) !important;
-    border: 1px solid rgba(71,85,105,.5) !important;
-  }
-  .part-btn.active {
-    background: rgba(56,189,248,.25) !important;
-    border-color: var(--accent) !important;
-  }
+  .part-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .part-btn { flex: none !important; min-height: 54px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px !important; background: rgba(30,41,59,.85) !important; border: 1px solid rgba(71,85,105,.5) !important; }
+  .part-btn.active { background: rgba(56,189,248,.25) !important; border-color: var(--accent) !important; }
   .part-btn .ico { font-size: 18px; line-height: 1; }
 
-  .task { background: rgba(2,6,23,.65); border-radius: 10px; padding: 8px; font-size: 11px; margin-top: 4px; }
-  .task.done { border: 1px solid var(--green); }
-  .task h3 { margin: 0 0 4px; font-size: 12px; color: var(--accent); }
-
-  #legend {
-    position: absolute; left: 10px; bottom: 10px; font-size: 11px; color: #cbd5e1;
-    background: rgba(2,6,23,.65); padding: 8px 10px; border-radius: 12px; line-height: 1.5;
-    border: 1px solid rgba(56,189,248,.15); pointer-events: none;
-  }
-  #hud {
-    position: absolute; left: 10px; top: 10px; font-size: 12px; color: #cbd5e1;
-    background: rgba(2,6,23,.65); padding: 8px 12px; border-radius: 12px;
-    border: 1px solid rgba(56,189,248,.15);
-  }
+  #legend { position: absolute; left: 10px; bottom: 10px; font-size: 11px; color: #cbd5e1; background: rgba(2,6,23,.65); padding: 8px 10px; border-radius: 12px; line-height: 1.5; border: 1px solid rgba(56,189,248,.15); pointer-events: none; }
+  #hud { position: absolute; left: 10px; top: 10px; font-size: 12px; color: #cbd5e1; background: rgba(2,6,23,.65); padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(56,189,248,.15); }
   #hud b { color: var(--accent); }
 
-  #verdict {
-    position: absolute; right: 10px; top: 10px; z-index: 6;
-    background: rgba(2,6,23,.82); border-radius: 14px; padding: 10px 14px;
-    font-size: 13px; font-weight: 700; border: 1px solid rgba(56,189,248,.25);
-    max-width: 260px; display: none;
-  }
+  #verdict { position: absolute; right: 10px; top: 10px; z-index: 6; background: rgba(2,6,23,.82); border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 700; border: 1px solid rgba(56,189,248,.25); max-width: 260px; display: none; }
   #verdict.ok { border-color: var(--green); color: #4ade80; }
   #verdict.bad { border-color: var(--red); color: #f87171; }
   #verdict small { display: block; font-weight: 400; font-size: 10px; color: var(--muted); margin-top: 4px; }
 
-  @keyframes shake {
-    0%,100% { transform: translate(0,0); }
-    25% { transform: translate(-4px, 2px); }
-    50% { transform: translate(4px, -2px); }
-    75% { transform: translate(-2px, -3px); }
-  }
+  @keyframes shake { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-4px, 2px); } 50% { transform: translate(4px, -2px); } 75% { transform: translate(-2px, -3px); } }
   #canvasWrap.shake { animation: shake .4s ease; }
 
   @media (max-width: 768px) {
@@ -188,37 +87,24 @@
 
 <div id="bgLayer"></div>
 
-<!-- ОБЛОЖКА -->
 <div id="cover">
   <div class="cover-card">
     <div class="smiley-wrap">
-      <!-- Жёлтый улыбающийся мячик -->
       <svg class="smiley" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <radialGradient id="ballGrad" cx="35%" cy="30%" r="75%">
-            <stop offset="0%" stop-color="#fff59d"/>
-            <stop offset="45%" stop-color="#fde047"/>
-            <stop offset="100%" stop-color="#eab308"/>
+            <stop offset="0%" stop-color="#fff59d"/><stop offset="45%" stop-color="#fde047"/><stop offset="100%" stop-color="#eab308"/>
           </radialGradient>
           <radialGradient id="cheekGrad" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#fb923c" stop-opacity=".55"/>
-            <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
+            <stop offset="0%" stop-color="#fb923c" stop-opacity=".55"/><stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
           </radialGradient>
         </defs>
         <circle cx="60" cy="62" r="50" fill="url(#ballGrad)" stroke="#ca8a04" stroke-width="4"/>
-        <!-- блик -->
         <ellipse cx="42" cy="38" rx="16" ry="10" fill="#fff" opacity=".45" transform="rotate(-25 42 38)"/>
-        <!-- глаза -->
-        <ellipse cx="44" cy="54" rx="5.5" ry="8" fill="#422006"/>
-        <ellipse cx="76" cy="54" rx="5.5" ry="8" fill="#422006"/>
-        <circle cx="45.5" cy="51" r="2" fill="#fff"/>
-        <circle cx="77.5" cy="51" r="2" fill="#fff"/>
-        <!-- румянец -->
-        <circle cx="34" cy="70" r="10" fill="url(#cheekGrad)"/>
-        <circle cx="86" cy="70" r="10" fill="url(#cheekGrad)"/>
-        <!-- улыбка -->
+        <ellipse cx="44" cy="54" rx="5.5" ry="8" fill="#422006"/><ellipse cx="76" cy="54" rx="5.5" ry="8" fill="#422006"/>
+        <circle cx="45.5" cy="51" r="2" fill="#fff"/><circle cx="77.5" cy="51" r="2" fill="#fff"/>
+        <circle cx="34" cy="70" r="10" fill="url(#cheekGrad)"/><circle cx="86" cy="70" r="10" fill="url(#cheekGrad)"/>
         <path d="M40 74 Q60 96 80 74" fill="none" stroke="#422006" stroke-width="5.5" stroke-linecap="round"/>
-        <!-- язык -->
         <path d="M52 83 Q60 92 68 83" fill="#f87171" opacity=".85"/>
       </svg>
     </div>
@@ -235,15 +121,11 @@
   </div>
 </div>
 
-<!-- РЕДАКТОР -->
 <div id="app">
   <div id="canvasWrap">
     <div id="hud">Деталей: <b id="hudNodes">0</b></div>
     <div id="verdict"></div>
-    <div id="legend">
-      Тащите мышью/пальцем — вращение камеры · Колесо — зум<br>
-      Клик по земле — поставить выбранную деталь
-    </div>
+    <div id="legend">Тащите мышью/пальцем — вращение камеры · Колесо — зум<br>Клик по земле — поставить выбранную деталь</div>
   </div>
   <div id="panel">
     <div class="row">
@@ -280,27 +162,12 @@
       <button id="importBtn" class="small">Импорт</button>
     </div>
     <input id="importFile" type="file" accept="application/json">
-
     <div id="msg"></div>
-
-    <div class="task">
-      <h3>Как строить</h3>
-      1. Поставьте фундамент (🧱).<br>
-      2. На фундамент ставьте стены.<br>
-      3. Сверху — крышу.<br>
-      4. Добавьте дверь, окна, трубу, ёлки.<br>
-      5. Нажмите «Проверить устойчивость».
-    </div>
   </div>
 </div>
 
 <script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-  }
-}
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
 </script>
 
 <script type="module">
@@ -316,44 +183,38 @@ const verdictEl = document.getElementById('verdict');
 
 let lowGraphics = localStorage.getItem('archimath_lowgfx') === '1';
 let currentPart = 'foundation';
-let isShaking = false;
+let isShakng = false;
+let sky, sun, hemi;
 
 // ---------------- фон ----------------
 function loadBgImage() {
   const img = localStorage.getItem('archimath_bg');
-  if (img) {
-    bgLayer.style.backgroundImage = `url(${img})`;
-    bgLayer.style.filter = 'brightness(.55) saturate(1.1)';
-  } else {
-    bgLayer.style.backgroundImage = '';
-    bgLayer.style.filter = '';
-  }
+  if (img) { bgLayer.style.backgroundImage = `url(${img})`; bgLayer.style.filter = 'brightness(.55) saturate(1.1)'; }
+  else { bgLayer.style.backgroundImage = ''; bgLayer.style.filter = ''; }
 }
 document.getElementById('bgChooseCover').onclick = () => document.getElementById('bgFile').click();
 document.getElementById('bgFile').onchange = (e) => {
   const f = e.target.files[0]; if (!f) return;
   const reader = new FileReader();
-  reader.onload = () => {
-    localStorage.setItem('archimath_bg', reader.result);
-    loadBgImage();
-  };
+  reader.onload = () => { localStorage.setItem('archimath_bg', reader.result); loadBgImage(); };
   reader.readAsDataURL(f);
 };
 
 // ---------------- сцена ----------------
 const scene = new THREE.Scene();
-scene.background = null;
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb, 30, 70);
 
 const camera = new THREE.PerspectiveCamera(55, canvasWrap.clientWidth / canvasWrap.clientHeight, 0.1, 1000);
 camera.position.set(14, 12, 18);
 
-const renderer = new THREE.WebGLRenderer({
-  antialias: !lowGraphics,
-  alpha: true,
-  powerPreference: lowGraphics ? 'low-power' : 'high-performance'
-});
+const renderer = new THREE.WebGLRenderer({ antialias: !lowGraphics, powerPreference: lowGraphics ? 'low-power' : 'high-performance' });
 renderer.setSize(canvasWrap.clientWidth, canvasWrap.clientHeight);
-renderer.setClearColor(0x000000, 0);
+renderer.shadowMap.enabled = !lowGraphics;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
 canvasWrap.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -363,108 +224,232 @@ controls.target.set(0, 2, 0);
 controls.maxPolarAngle = Math.PI / 2.05;
 
 // свет
-scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-const dir = new THREE.DirectionalLight(0xffffff, 1.15);
-dir.position.set(12, 22, 12); scene.add(dir);
-const fill = new THREE.HemisphereLight(0x87ceeb, 0x3b2f2f, 0.55);
-scene.add(fill);
+hemi = new THREE.HemisphereLight(0xbfe3ff, 0x3b2f2f, 0.7);
+scene.add(hemi);
+sun = new THREE.DirectionalLight(0xfff2cc, 2.2);
+sun.position.set(15, 25, 10);
+if (!lowGraphics) {
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -20; sun.shadow.camera.right = 20;
+  sun.shadow.camera.top = 20; sun.shadow.camera.bottom = -20;
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 60;
+  sun.shadow.bias = -0.0005;
+}
+scene.add(sun);
 
-// земля
-const groundGeo = new THREE.CircleGeometry(30, lowGraphics ? 24 : 64);
-const groundMat = new THREE.MeshStandardMaterial({ color: 0x2e5d34, roughness: 1 });
+// ---------------- процедурные текстуры ----------------
+function makeCanvasTexture(drawFn, size = 256) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  drawFn(ctx, size);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// кирпич
+const brickTex = makeCanvasTexture((ctx, s) => {
+  ctx.fillStyle = '#8b4513'; ctx.fillRect(0, 0, s, s);
+  const bw = s / 4, bh = s / 8;
+  for (let y = 0; y < 8; y++) {
+    for (let x = -1; x < 5; x++) {
+      const ox = (y % 2) * bw / 2;
+      ctx.fillStyle = `hsl(${15 + Math.random() * 10}, 50%, ${35 + Math.random() * 15}%)`;
+      ctx.fillRect(x * bw + ox + 2, y * bh + 2, bw - 4, bh - 4);
+    }
+  }
+});
+brickTex.repeat.set(2, 2);
+
+// дерево
+const woodTex = makeCanvasTexture((ctx, s) => {
+  ctx.fillStyle = '#8b5a2b'; ctx.fillRect(0, 0, s, s);
+  for (let i = 0; i < 40; i++) {
+    ctx.strokeStyle = `rgba(60,30,10,${0.1 + Math.random() * 0.2})`;
+    ctx.lineWidth = 1 + Math.random() * 3;
+    ctx.beginPath();
+    const y = Math.random() * s;
+    ctx.moveTo(0, y);
+    ctx.bezierCurveTo(s/3, y + Math.random()*10 - 5, 2*s/3, y + Math.random()*10 - 5, s, y);
+    ctx.stroke();
+  }
+});
+woodTex.repeat.set(2, 2);
+
+// трава
+const grassTex = makeCanvasTexture((ctx, s) => {
+  ctx.fillStyle = '#3a7d44'; ctx.fillRect(0, 0, s, s);
+  for (let i = 0; i < 4000; i++) {
+    ctx.fillStyle = `hsl(${90 + Math.random() * 40}, ${40 + Math.random() * 30}%, ${20 + Math.random() * 25}%)`;
+    ctx.fillRect(Math.random() * s, Math.random() * s, 2, 3);
+  }
+});
+grassTex.repeat.set(10, 10);
+
+// черепица
+const roofTex = makeCanvasTexture((ctx, s) => {
+  ctx.fillStyle = '#8b1a1a'; ctx.fillRect(0, 0, s, s);
+  const tw = s / 8, th = s / 6;
+  for (let y = 0; y < 6; y++) {
+    for (let x = -1; x < 9; x++) {
+      const ox = (y % 2) * tw / 2;
+      ctx.fillStyle = `hsl(${5 + Math.random() * 10}, 60%, ${28 + Math.random() * 12}%)`;
+      ctx.beginPath();
+      ctx.roundRect(x * tw + ox + 1, y * th + 1, tw - 2, th - 2, 6);
+      ctx.fill();
+    }
+  }
+});
+roofTex.repeat.set(3, 3);
+
+// ---------------- земля ----------------
+const groundGeo = new THREE.CircleGeometry(40, lowGraphics ? 24 : 64);
+const groundMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1 });
 const ground = new THREE.Mesh(groundGeo, groundMat);
 ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = !lowGraphics;
 scene.add(ground);
 
-const grid = new THREE.GridHelper(40, 40, 0x38bdf8, 0x1e3a8a);
+// дорожка
+const pathMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 1 });
+const path = new THREE.Mesh(new THREE.PlaneGeometry(2, 20), pathMat);
+path.rotation.x = -Math.PI / 2;
+path.position.set(0, 0.01, 12);
+path.receiveShadow = !lowGraphics;
+scene.add(path);
+
+// сетка (едва заметная)
+const grid = new THREE.GridHelper(40, 40, 0xffffff, 0xffffff);
 grid.position.y = 0.02;
 grid.material.transparent = true;
-grid.material.opacity = 0.35;
+grid.material.opacity = 0.08;
 scene.add(grid);
 
 // ---------------- детали ----------------
-let parts = []; // {type, pos, size, mesh, structural}
+let parts = [];
 const structureGroup = new THREE.Group();
 scene.add(structureGroup);
 
 const PART_INFO = {
-  foundation: { w: 2, h: 0.6, d: 2, yOffset: 0.3, structural: true, color: 0x64748b },
-  wall:       { w: 2, h: 1.8, d: 0.3, yOffset: 0.9, structural: true, color: 0xe2e8f0 },
-  floor:      { w: 2, h: 0.25, d: 2, yOffset: 0.125, structural: true, color: 0x92400e },
-  roof:       { w: 2.4, h: 1.2, d: 2.4, yOffset: 0.6, structural: true, color: 0xb91c1c },
-  door:       { w: 0.8, h: 1.4, d: 0.15, yOffset: 0.7, structural: false, color: 0x7c2d12 },
+  foundation: { w: 2, h: 0.6, d: 2, yOffset: 0.3, structural: true, tex: brickTex, color: 0x888888 },
+  wall:       { w: 2, h: 1.8, d: 0.3, yOffset: 0.9, structural: true, tex: brickTex, color: 0xffffff },
+  floor:      { w: 2, h: 0.25, d: 2, yOffset: 0.125, structural: true, tex: woodTex, color: 0xffffff },
+  roof:       { w: 2.6, h: 1.4, d: 2.6, yOffset: 0.7, structural: true, tex: roofTex, color: 0xffffff },
+  door:       { w: 0.8, h: 1.4, d: 0.15, yOffset: 0.7, structural: false, tex: woodTex, color: 0x5c3317 },
   window:     { w: 0.7, h: 0.7, d: 0.12, yOffset: 0.35, structural: false, color: 0x38bdf8 },
-  chimney:    { w: 0.5, h: 1.2, d: 0.5, yOffset: 0.6, structural: false, color: 0x78350f },
-  column:     { w: 0.35, h: 2, d: 0.35, yOffset: 1, structural: true, color: 0xcbd5e1 },
-  fence:      { w: 1.6, h: 0.8, d: 0.12, yOffset: 0.4, structural: false, color: 0xa16207 },
+  chimney:    { w: 0.5, h: 1.2, d: 0.5, yOffset: 0.6, structural: false, tex: brickTex, color: 0xffffff },
+  column:     { w: 0.35, h: 2, d: 0.35, yOffset: 1, structural: true, color: 0xe5e7eb },
+  fence:      { w: 1.6, h: 0.8, d: 0.12, yOffset: 0.4, structural: false, tex: woodTex, color: 0xffffff },
   tree:       { w: 0.9, h: 2.2, d: 0.9, yOffset: 1.1, structural: false, color: 0x166534 },
   lamp:       { w: 0.25, h: 2, d: 0.25, yOffset: 1, structural: false, color: 0xfacc15 },
   flower:     { w: 1, h: 0.35, d: 1, yOffset: 0.18, structural: false, color: 0xf472b6 },
-  balcony:    { w: 2, h: 0.3, d: 1, yOffset: 0.15, structural: true, color: 0x94a3b8 },
+  balcony:    { w: 2, h: 0.3, d: 1, yOffset: 0.15, structural: true, tex: woodTex, color: 0xffffff },
 };
 
 function makeMesh(type, pos) {
   const info = PART_INFO[type];
   const seg = lowGraphics ? 6 : 16;
-  let geo, mat, mesh;
+  let mesh;
+
+  const matProps = { roughness: 0.75, metalness: 0.05 };
+  if (info.tex && !lowGraphics) { matProps.map = info.tex; matProps.color = 0xffffff; }
+  else { matProps.color = info.color; }
 
   if (type === 'roof') {
-    // конус/пирамида
-    geo = new THREE.ConeGeometry(info.w / 1.4, info.h, 4);
+    const geo = new THREE.ConeGeometry(info.w / 1.4, info.h, 4);
     geo.rotateY(Math.PI / 4);
-    mat = new THREE.MeshStandardMaterial({ color: info.color, roughness: 0.7 });
+    const mat = new THREE.MeshStandardMaterial(matProps);
     mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(pos.x, pos.y + info.yOffset, pos.z);
   } else if (type === 'tree') {
-    // ствол + крона (упрощённо 1 конус)
-    geo = new THREE.ConeGeometry(info.w / 2, info.h, seg);
-    mat = new THREE.MeshStandardMaterial({ color: info.color, roughness: 0.9 });
-    mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(pos.x, pos.y + info.yOffset, pos.z);
+    const group = new THREE.Group();
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.16, 1.2, seg),
+      new THREE.MeshStandardMaterial({ color: 0x4b2e1a, roughness: 1 })
+    );
+    trunk.position.y = 0.6;
+    const crown = new THREE.Mesh(
+      new THREE.ConeGeometry(0.55, 1.6, seg),
+      new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 1 })
+    );
+    crown.position.y = 1.6;
+    group.add(trunk, crown);
+    group.position.set(pos.x, pos.y, pos.z);
+    mesh = group;
   } else if (type === 'lamp') {
-    // столб + светящийся шар
     const group = new THREE.Group();
     const pole = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.06, 0.06, info.h, seg),
-      new THREE.MeshStandardMaterial({ color: 0x475569 })
+      new THREE.CylinderGeometry(0.06, 0.08, info.h, seg),
+      new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.5, metalness: 0.6 })
     );
     pole.position.y = info.h / 2;
     const bulb = new THREE.Mesh(
-      new THREE.SphereGeometry(0.22, seg, seg),
-      new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.8 })
+      new THREE.SphereGeometry(0.24, seg, seg),
+      new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 1.2, roughness: 0.3 })
     );
     bulb.position.y = info.h + 0.1;
     group.add(pole, bulb);
     group.position.set(pos.x, pos.y, pos.z);
     mesh = group;
   } else if (type === 'flower') {
-    // клумба: цилиндр + шарики
     const group = new THREE.Group();
     const base = new THREE.Mesh(
       new THREE.CylinderGeometry(info.w / 2, info.w / 2, 0.2, seg),
-      new THREE.MeshStandardMaterial({ color: 0x7c2d12 })
+      new THREE.MeshStandardMaterial({ color: 0x5c3317, roughness: 1 })
     );
     base.position.y = 0.1;
     const bush = new THREE.Mesh(
       new THREE.SphereGeometry(0.35, seg, seg),
-      new THREE.MeshStandardMaterial({ color: 0x22c55e })
+      new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 1 })
     );
     bush.position.y = 0.35;
     const bloom = new THREE.Mesh(
       new THREE.SphereGeometry(0.18, seg, seg),
-      new THREE.MeshStandardMaterial({ color: 0xf472b6 })
+      new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.7 })
     );
     bloom.position.set(0.15, 0.55, 0.1);
     group.add(base, bush, bloom);
     group.position.set(pos.x, pos.y, pos.z);
     mesh = group;
+  } else if (type === 'window') {
+    // рама + стекло
+    const group = new THREE.Group();
+    const frame = new THREE.Mesh(
+      new THREE.BoxGeometry(info.w + 0.12, info.h + 0.12, 0.1),
+      new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.6 })
+    );
+    const glass = new THREE.Mesh(
+      new THREE.BoxGeometry(info.w, info.h, 0.12),
+      new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.1, metalness: 0.1, transparent: !lowGraphics, opacity: 0.8 })
+    );
+    group.add(frame, glass);
+    group.position.set(pos.x, pos.y + info.yOffset, pos.z);
+    mesh = group;
+  } else if (type === 'door') {
+    const group = new THREE.Group();
+    const slab = new THREE.Mesh(
+      new THREE.BoxGeometry(info.w, info.h, info.d),
+      new THREE.MeshStandardMaterial(matProps)
+    );
+    slab.position.y = info.h / 2;
+    const knob = new THREE.Mesh(
+      new THREE.SphereGeometry(0.06, seg, seg),
+      new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.8, roughness: 0.3 })
+    );
+    knob.position.set(info.w / 2 - 0.12, info.h / 2, 0.1);
+    group.add(slab, knob);
+    group.position.set(pos.x, pos.y, pos.z);
+    mesh = group;
   } else {
-    geo = new THREE.BoxGeometry(info.w, info.h, info.d);
-    mat = new THREE.MeshStandardMaterial({ color: info.color, roughness: 0.7 });
+    const geo = new THREE.BoxGeometry(info.w, info.h, info.d);
+    const mat = new THREE.MeshStandardMaterial(matProps);
     mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(pos.x, pos.y + info.yOffset, pos.z);
   }
 
+  mesh.traverse(o => { if (o.isMesh && !lowGraphics) { o.castShadow = true; o.receiveShadow = true; } });
   mesh.userData.partType = type;
   structureGroup.add(mesh);
   return mesh;
@@ -473,21 +458,10 @@ function makeMesh(type, pos) {
 function addPart(type, pos) {
   const info = PART_INFO[type];
   if (!info) return;
-
-  // привязка к сетке 1
-  const snapped = new THREE.Vector3(
-    Math.round(pos.x),
-    0,
-    Math.round(pos.z)
-  );
-
-  // проверка, что нет детали на том же месте
+  const snapped = new THREE.Vector3(Math.round(pos.x), 0, Math.round(pos.z));
   if (parts.some(p => Math.abs(p.pos.x - snapped.x) < 0.5 && Math.abs(p.pos.z - snapped.z) < 0.5 && p.pos.y === snapped.y)) {
-    msg.textContent = 'Здесь уже что-то стоит';
-    return;
+    msg.textContent = 'Здесь уже что-то стоит'; return;
   }
-
-  // автоматическая высота: если под точкой есть деталь — ставим сверху
   let baseY = 0;
   parts.forEach(p => {
     if (Math.abs(p.pos.x - snapped.x) < 1 && Math.abs(p.pos.z - snapped.z) < 1) {
@@ -495,13 +469,7 @@ function addPart(type, pos) {
       if (top > baseY) baseY = top;
     }
   });
-
-  const newPart = {
-    type,
-    pos: new THREE.Vector3(snapped.x, baseY, snapped.z),
-    strutural: info.structural,
-    mesh: null
-  };
+  const newPart = { type, pos: new THREE.Vector3(snapped.x, baseY, snapped.z), structural: info.structural, mesh: null };
   newPart.mesh = makeMesh(type, newPart.pos);
   parts.push(newPart);
   updateHud();
@@ -509,11 +477,9 @@ function addPart(type, pos) {
 }
 
 function removePartAt(pos) {
-  // ищем ближайшую деталь
   let best = -1, bestDist = 1.5;
   parts.forEach((p, i) => {
-    const dx = p.pos.x - pos.x, dz = p.pos.z - pos.z;
-    const d = Math.hypot(dx, dz);
+    const d = Math.hypot(p.pos.x - pos.x, p.pos.z - pos.z);
     if (d < bestDist) { bestDist = d; best = i; }
   });
   if (best === -1) return;
@@ -539,9 +505,7 @@ function clearAll() {
   verdictEl.style.display = 'none';
 }
 
-function updateHud() {
-  document.getElementById('hudNodes').textContent = parts.length;
-}
+function updateHud() { document.getElementById('hudNodes').textContent = parts.length; }
 
 // ---------------- рейкаст ----------------
 const raycaster = new THREE.Raycaster();
@@ -550,26 +514,19 @@ const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
 function onPointerDown(e) {
   if (e.button !== 0 && e.pointerType === 'mouse') return;
-  // не реагируем, если это drag камеры
   if (e.target !== renderer.domElement) return;
-
   const rect = renderer.domElement.getBoundingClientRect();
   pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
-
   const point = new THREE.Vector3();
   if (raycaster.ray.intersectPlane(groundPlane, point)) {
-    if (currentPart === 'delete') {
-      removePartAt(point);
-    } else {
-      addPart(currentPart, point);
-    }
+    if (currentPart === 'delete') removePartAt(point);
+    else addPart(currentPart, point);
   }
 }
 renderer.domElement.addEventListener('pointerdown', onPointerDown);
 
-// ---------------- выбор детали ----------------
 document.querySelectorAll('.part-btn').forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll('.part-btn').forEach(b => b.classList.remove('active'));
@@ -582,74 +539,37 @@ document.querySelectorAll('.part-btn').forEach(btn => {
 // ---------------- проверка устойчивости ----------------
 function checkStability() {
   verdictEl.style.display = 'none';
-  if (parts.length < 2) {
-    showVerdict(false, 'Слишком мало деталей', 'Постройте хотя бы фундамент и стены.');
-    return;
-  }
-
+  if (parts.length < 2) { showVerdict(false, 'Слишком мало деталей', 'Постройте хотя бы фундамент и стены.'); return; }
   const structural = parts.filter(p => p.structural);
-  if (structural.length < 2) {
-    showVerdict(false, 'Нет несущих деталей', 'Добавьте стены/фундамент.');
-    return;
-  }
+  if (structural.length < 2) { showVerdict(false, 'Нет несущих деталей', 'Добавьте стены/фундамент.'); return; }
 
-  // центр тяжести
   let cx = 0, cz = 0, totalWeight = 0;
   structural.forEach(p => {
     const w = PART_INFO[p.type].w * PART_INFO[p.type].h;
-    cx += p.pos.x * w;
-    cz += p.pos.z * w;
-    totalWeight += w;
+    cx += p.pos.x * w; cz += p.pos.z * w; totalWeight += w;
   });
   cx /= totalWeight; cz /= totalWeight;
 
-  // площадь опоры — фундаменты
   const foundations = parts.filter(p => p.type === 'foundation');
-  if (!foundations.length) {
-    showVerdict(false, 'Нет фундамента', 'Дом без фундамента неустойчив.');
-    return;
-  }
+  if (!foundations.length) { showVerdict(false, 'Нет фундамента', 'Дом без фундамента неустойчив.'); return; }
 
-  // проверка: центр тяжести должен быть над областью фундаментов
   let inside = false;
-  foundations.forEach(f => {
-    if (Math.abs(cx - f.pos.x) < 1.2 && Math.abs(cz - f.pos.z) < 1.2) inside = true;
-  });
-  if (!inside) {
-    showVerdict(false, 'Дом перевернётся ⚠', 'Центр тяжести вне фундамента — добавьте опору или сместите стены.');
-    shakeScene();
-    return;
-  }
+  foundations.forEach(f => { if (Math.abs(cx - f.pos.x) < 1.2 && Math.abs(cz - f.pos.z) < 1.2) inside = true; });
+  if (!inside) { showVerdict(false, 'Дом перевернётся ⚠', 'Центр тяжести вне фундамента.'); shakeScene(); return; }
 
-  // проверка высоты: не выше 4 этажей без колонн
   const maxY = Math.max(...parts.map(p => p.pos.y + PART_INFO[p.type].h));
   const columns = parts.filter(p => p.type === 'column').length;
-  if (maxY > 6 && columns < 2) {
-    showVerdict(false, 'Слишком высоко ⚠', 'Нужны колонны для поддержки верхних этажей.');
-    shakeScene();
-    return;
-  }
+  if (maxY > 6 && columns < 2) { showVerdict(false, 'Слишком высоко ⚠', 'Нужны колонны.'); shakeScene(); return; }
 
-  // проверка: стены должны опираться на что-то
   let floatingWalls = 0;
   parts.forEach(p => {
     if (p.type === 'wall' && p.pos.y > 0.1) {
-      const hasSupport = parts.some(o =>
-        o !== p &&
-        Math.abs(o.pos.x - p.pos.x) < 1 &&
-        Math.abs(o.pos.z - p.pos.z) < 1 &&
-        Math.abs((o.pos.y + PART_INFO[o.type].h) - p.pos.y) < 0.3
-      );
+      const hasSupport = parts.some(o => o !== p && Math.abs(o.pos.x - p.pos.x) < 1 && Math.abs(o.pos.z - p.pos.z) < 1 && Math.abs((o.pos.y + PART_INFO[o.type].h) - p.pos.y) < 0.3);
       if (!hasSupport) floatingWalls++;
     }
   });
-  if (floatingWalls > 0) {
-    showVerdict(false, 'Висящие стены ⚠', 'Некоторые стены не опираются на фундамент/пол.');
-    shakeScene();
-    return;
-  }
+  if (floatingWalls > 0) { showVerdict(false, 'Висящие стены ⚠', 'Некоторые стены не опираются.'); shakeScene(); return; }
 
-  // всё ок
   showVerdict(true, 'Дом устойчив ✓', `Центр тяжести над опорой. Деталей: ${parts.length}, несущих: ${structural.length}.`);
 }
 
@@ -666,32 +586,24 @@ function shakeScene() {
   canvasWrap.classList.add('shake');
   setTimeout(() => { canvasWrap.classList.remove('shake'); isShaking = false; }, 420);
 }
-
 document.getElementById('checkBtn').onclick = checkStability;
 
 // ---------------- пример домика ----------------
 function loadDemo() {
   clearAll();
-  // фундамент
   addPart('foundation', { x: -1, y: 0, z: -1 });
   addPart('foundation', { x: 1, y: 0, z: -1 });
   addPart('foundation', { x: -1, y: 0, z: 1 });
   addPart('foundation', { x: 1, y: 0, z: 1 });
-  // стены
   addPart('wall', { x: -1, y: 0, z: -1 });
   addPart('wall', { x: 1, y: 0, z: -1 });
   addPart('wall', { x: -1, y: 0, z: 1 });
   addPart('wall', { x: 1, y: 0, z: 1 });
-  // пол
   addPart('floor', { x: 0, y: 0, z: 0 });
-  // крыша
   addPart('roof', { x: 0, y: 0, z: 0 });
-  // дверь и окно
   addPart('door', { x: 0, y: 0, z: 1 });
   addPart('window', { x: -1, y: 0, z: 1 });
-  // труба
   addPart('chimney', { x: 1, y: 0, z: -1 });
-  // украшения
   addPart('tree', { x: -3, y: 0, z: -3 });
   addPart('lamp', { x: 3, y: 0, z: 2 });
   addPart('flower', { x: 2, y: 0, z: 2 });
@@ -702,22 +614,12 @@ function loadDemo() {
 
 // ---------------- сохранение ----------------
 let currentProjectId = null;
-function serialize() {
-  return {
-    parts: parts.map(p => ({ type: p.type, x: p.pos.x, y: p.pos.y, z: p.pos.z }))
-  };
-}
+function serialize() { return { parts: parts.map(p => ({ type: p.type, x: p.pos.x, y: p.pos.y, z: p.pos.z })) }; }
 function deserialize(data) {
   clearAll();
   (data.parts || []).forEach(p => {
-    const info = PART_INFO[p.type];
-    if (!info) return;
-    const newPart = {
-      type: p.type,
-      pos: new THREE.Vector3(p.x, p.y, p.z),
-      structural: info.structural,
-      mesh: null
-    };
+    const info = PART_INFO[p.type]; if (!info) return;
+    const newPart = { type: p.type, pos: new THREE.Vector3(p.x, p.y, p.z), structural: info.structural, mesh: null };
     newPart.mesh = makeMesh(p.type, newPart.pos);
     parts.push(newPart);
   });
@@ -735,53 +637,25 @@ document.getElementById('save').onclick = () => {
   msg.textContent = 'Домик сохранён ✓';
   renderSavedList();
 };
-
-document.getElementById('clear').onclick = () => {
-  clearAll();
-  currentProjectId = null;
-  msg.textContent = '';
-};
-
+document.getElementById('clear').onclick = () => { clearAll(); currentProjectId = null; msg.textContent = ''; };
 document.getElementById('exportBtn').onclick = () => {
   const blob = new Blob([JSON.stringify(serialize(), null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'archimath-house.json'; a.click();
+  const a = document.createElement('a'); a.href = url; a.download = 'archimath-house.json'; a.click();
   URL.revokeObjectURL(url);
 };
 document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
 document.getElementById('importFile').onchange = (e) => {
   const f = e.target.files[0]; if (!f) return;
   const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const data = JSON.parse(reader.result);
-      deserialize(data);
-      msgtextContent = 'Импортировано ✓';
-    } catch { msg.textContent = 'Ошибка JSON'; }
-  };
-  reader.readAsText(f);
-  e.target.value = '';
+  reader.onload = () => { try { deserialize(JSON.parse(reader.result)); msg.textContent = 'Импортировано ✓'; } catch { msg.textContent = 'Ошибка JSON'; } };
+  reader.readAsText(f); e.target.value = '';
 };
 
 // ---------------- обложка ----------------
-function showCover() {
-  appEl.classList.remove('show');
-  cover.style.display = 'flex';
-  renderSavedList();
-  loadBgImage();
-}
-function showEditor() {
-  cover.style.display = 'none';
-  appEl.classList.add('show');
-  resize();
-}
-document.getElementById('newProject').onclick = () => {
-  clearAll();
-  currentProjectId = null;
-  showEditor();
-  msg.textContent = '';
-};
+function showCover() { appEl.classList.remove('show'); cover.style.display = 'flex'; renderSavedList(); loadBgImage(); }
+function showEditor() { cover.style.display = 'none'; appEl.classList.add('show'); resize(); }
+document.getElementById('newProject').onclick = () => { clearAll(); currentProjectId = null; showEditor(); msg.textContent = ''; };
 document.getElementById('demoProject').onclick = loadDemo;
 document.getElementById('backToCover').onclick = showCover;
 
@@ -789,85 +663,35 @@ function renderSavedList() {
   const container = document.getElementById('savedList');
   const all = JSON.parse(localStorage.getItem('archimath_houses') || '{}');
   const entries = Object.entries(all).sort((a,b) => b[1].date - a[1].date);
-  if (!entries.length) {
-    container.innerHTML = '<h2>Сохранённые домики</h2><div style="font-size:12px;color:#64748b">Пока пусто — постройте первый.</div>';
-    return;
-  }
+  if (!entries.length) { container.innerHTML = '<h2>Сохранённые домики</h2><div style="font-size:12px;color:#64748b">Пока пусто — постройте первый.</div>'; return; }
   container.innerHTML = '<h2>Сохранённые домики</h2>' + entries.map(([id, p]) => `
-    <div class="saved-item">
-      <div class="grow">
-        <div class="name">${p.name}</div>
-        <div class="meta">${new Date(p.date).toLocaleString('ru-RU')}</div>
-      </div>
-      <button class="open-btn" data-open="${id}">Открыть</button>
-      <button class="del-btn" data-del="${id}">✕</button>
-    </div>
-  `).join('');
-
-  container.querySelectorAll('[data-open]').forEach(btn => {
-    btn.onclick = () => {
-      const all = JSON.parse(localStorage.getItem('archimath_houses') || '{}');
-      const p = all[btn.dataset.open];
-      if (!p) return;
-      currentProjectId = btn.dataset.open;
-      deserialize(p.data);
-      showEditor();
-      msg.textContent = 'Домик загружен: ' + p.name;
-    };
-  });
-  container.querySelectorAll('[data-del]').forEach(btn => {
-    btn.onclick = () => {
-      const all = JSON.parse(localStorage.getItem('archimath_houses') || '{}');
-      delete all[btn.dataset.del];
-      localStorage.setItem('archimath_houses', JSON.stringify(all));
-      renderSavedList();
-    };
-  });
+    <div class="saved-item"><div class="grow"><div class="name">${p.name}</div><div class="meta">${new Date(p.date).toLocaleString('ru-RU')}</div></div>
+    <button class="open-btn" data-open="${id}">Открыть</button><button class="del-btn" data-del="${id}">✕</button></div>`).join('');
+  container.querySelectorAll('[data-open]').forEach(btn => { btn.onclick = () => { const all = JSON.parse(localStorage.getItem('archimath_houses') || '{}'); const p = all[btn.dataset.open]; if (!p) return; currentProjectId = btn.dataset.open; deserialize(p.data); showEditor(); msg.textContent = 'Домик загружен: ' + p.name; }; });
+  container.querySelectorAll('[data-del]').forEach(btn => { btn.onclick = () => { const all = JSON.parse(localStorage.getItem('archimath_houses') || '{}'); delete all[btn.dataset.del]; localStorage.setItem('archimath_houses', JSON.stringify(all)); renderSavedList(); }; });
 }
 
 // ---------------- графика ----------------
 function applyGraphics() {
   renderer.setPixelRatio(lowGraphics ? Math.min(window.devicePixelRatio, 1) : Math.min(window.devicePixelRatio, 2));
-  const el1 = document.getElementById('lowGfx');
-  const el2 = document.getElementById('lowGfxCover');
-  if (el1) {
-    el1.textContent = lowGraphics ? '⚙ Графика: низкая' : '⚙ Графика: обычная';
-    el1.classList.toggle('active', lowGraphics);
-  }
-  if (el2) {
-    el2.textContent = lowGraphics ? '⚙ Слабый телефон (вкл)' : '⚙ Слабый телефон';
-    el2.classList.toggle('active', lowGraphics);
-  }
+  const el1 = document.getElementById('lowGfx'); const el2 = document.getElementById('lowGfxCover');
+  if (el1) { el1.textContent = lowGraphics ? '⚙ Графика: низкая' : '⚙ Графика: обычная'; el1.classList.toggle('active', lowGraphics); }
+  if (el2) { el2.textContent = lowGraphics ? '⚙ Слабый телефон (вкл)' : '⚙ Слабый телефон'; el2.classList.toggle('active', lowGraphics); }
 }
-function toggleLowGfx() {
-  lowGraphics = !lowGraphics;
-  localStorage.setItem('archimath_lowgfx', lowGraphics ? '1' : '0');
-  applyGraphics();
-  resize();
-}
+function toggleLowGfx() { lowGraphics = !lowGraphics; localStorage.setItem('archimath_lowgfx', lowGraphics ? '1' : '0'); applyGraphics(); resize(); }
 document.getElementById('lowGfx').onclick = toggleLowGfx;
 document.getElementById('lowGfxCover').onclick = toggleLowGfx;
 
 // ---------------- resize и цикл ----------------
 function resize() {
   const w = canvasWrap.clientWidth, h = canvasWrap.clientHeight;
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-  renderer.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
 }
 window.addEventListener('resize', resize);
 
-function animate() {
-  requestAnimationFrame(animate);
-  controls.update();
-  renderer.render(scene, camera);
-}
+function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
 
-renderSavedList();
-loadBgImage();
-applyGraphics();
-resize();
-animate();
+renderSavedList(); loadBgImage(); applyGraphics(); resize(); animate();
 </script>
 </body>
 </html>
