@@ -3,101 +3,80 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>ARCHIMATH HOUSE — реалистичная бета</title>
+<title>ARCHIMATH HOUSE 3D — расчёт устойчивости</title>
 <style>
-  :root {
-    --bg: #0b1220; --panel: rgba(15, 23, 42, .93); --accent: #38bdf8;
-    --green: #22c55e; --red: #ef4444; --yellow: #facc15; --text: #e2e8f0; --muted: #94a3b8;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; overflow: hidden; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
-
-  #bgLayer { position: fixed; inset: 0; z-index: 0; background: radial-gradient(1200px 800px at 20% 10%, #1e3a8a 0%, #0b1220 55%, #020617 100%); background-size: cover; background-position: center; transition: background-image .4s ease, filter .3s ease; }
-  #bgLayer::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2,6,23,.25), rgba(2,6,23,.7)); }
-
-  #cover { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
-  .cover-card { width: 100%; max-width: 440px; background: rgba(15, 23, 42, .72); backdrop-filter: blur(14px); border: 1px solid rgba(56, 189, 248, .25); border-radius: 24px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.55); }
-
-  .smiley-wrap { display: flex; justify-content: center; margin-bottom: 10px; }
-  .smiley { width: 96px; height: 96px; animation: floaty 2.8s ease-in-out infinite; filter: drop-shadow(0 10px 18px rgba(250, 204, 21, .35)); }
-  @keyframes floaty { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
-
-  .logo { font-size: 30px; font-weight: 800; letter-spacing: 2px; text-align: center; background: linear-gradient(90deg, #38bdf8, #a78bfa, #22c55e); -webkit-background-clip: text; background-clip: text; color: transparent; margin: 0 0 4px; }
-  .slogan { text-align: center; font-size: 12px; color: var(--muted); margin: 0 0 18px; letter-spacing: 1px; }
-  .cover-actions { display: flex; flex-direction: column; gap: 9px; }
-
-  button { border: none; border-radius: 12px; cursor: pointer; font-family: inherit; transition: transform .08s ease, background .2s ease, box-shadow .2s ease; }
-  button:active { transform: scale(.97); }
-  .big-btn { min-height: 50px; font-size: 15px; font-weight: 700; color: #052e16; background: linear-gradient(135deg, #4ade80, #22c55e); box-shadow: 0 8px 24px rgba(34,197,94,.35); }
-  .ghost-btn { min-height: 40px; font-size: 13px; color: var(--text); background: rgba(51,65,85,.7); border: 1px solid rgba(148,163,184,.25); }
-  .ghost-btn.active { background: rgba(56,189,248,.2); border-color: var(--accent); color: var(--accent); }
-
-  .saved-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
-  .saved-list h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin: 0 0 4px; }
-  .saved-item { display: flex; gap: 8px; align-items: center; padding: 9px; background: rgba(30,41,59,.75); border: 1px solid rgba(71,85,105,.5); border-radius: 14px; }
-  .saved-item .name { font-size: 13px; font-weight: 600; }
-  .saved-item .meta { font-size: 10px; color: var(--muted); }
-  .saved-item .grow { flex: 1; min-width: 0; }
-  .saved-item button { padding: 7px 10px; font-size: 11px; flex: none; border-radius: 9px; }
-  .open-btn { background: var(--accent); color: #0b1220; font-weight: 700; }
-  .del-btn { background: var(--red); color: #fff; }
-
-  #app { position: relative; z-index: 10; display: none; height: 100%; }
-  #app.show { display: flex; }
-  #canvasWrap { flex: 1; position: relative; touch-action: none; }
-  canvas { display: block; width: 100%; height: 100%; }
-  #panel { width: 340px; background: var(--panel); backdrop-filter: blur(12px); color: var(--text); padding: 12px; display: flex; flex-direction: column; gap:8px; overflow-y: auto; border-left: 1px solid rgba(56,189,248,.15); }
-  #panel h1 { font-size: 15px; margin: 0; color: var(--accent); }
-  #panel p { font-size: 11px; margin: 0; color: var(--muted); }
-  .row { display: flex; gap: 6px; flex-wrap: wrap; }
-  #panel button { flex: 1; min-height: 38px; padding: 6px; background: rgba(51,65,85,.85); color: var(--text); font-size: 12px; }
-  #panel button.active { background: var(--accent); color: #0b1220; font-weight: 700; }
-  #panel button.primary { background: linear-gradient(135deg,#4ade80,#22c55e); color:#052e16; font-weight:700; }
-  #panel button.danger { background: var(--red); color: #fff; }
-  #panel button.small { min-height: 32px; font-size: 11px; }
-  label { font-size: 11px; color: var(--muted); display: block; margin: 0 0 3px 2px; }
-  #msg { font-size: 12px; color: var(--yellow); min-height: 16px; }
-
-  .part-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .part-btn { flex: none !important; min-height: 54px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px !important; background: rgba(30,41,59,.85) !important; border: 1px solid rgba(71,85,105,.5) !important; }
-  .part-btn.active { background: rgba(56,189,248,.25) !important; border-color: var(--accent) !important; }
-  .part-btn .ico { font-size: 18px; line-height: 1; }
-
-  #legend { position: absolute; left: 10px; bottom: 10px; font-size: 11px; color: #cbd5e1; background: rgba(2,6,23,.65); padding: 8px 10px; border-radius: 12px; line-height: 1.5; border: 1px solid rgba(56,189,248,.15); pointer-events: none; }
-  #hud { position: absolute; left: 10px; top: 10px; font-size: 12px; color: #cbd5e1; background: rgba(2,6,23,.65); padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(56,189,248,.15); }
-  #hud b { color: var(--accent); }
-
-  #verdict { position: absolute; right: 10px; top: 10px; z-index: 6; background: rgba(2,6,23,.82); border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 700; border: 1px solid rgba(56,189,248,.25); max-width: 260px; display: none; }
-  #verdict.ok { border-color: var(--green); color: #4ade80; }
-  #verdict.bad { border-color: var(--red); color: #f87171; }
-  #verdict small { display: block; font-weight: 400; font-size: 10px; color: var(--muted); margin-top: 4px; }
-
-  @keyframes shake { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-4px, 2px); } 50% { transform: translate(4px, -2px); } 75% { transform: translate(-2px, -3px); } }
-  #canvasWrap.shake { animation: shake .4s ease; }
-
-  @media (max-width: 768px) {
-    #app.show { flex-direction: column; }
-    #panel { width: 100%; height: 52%; order: 2; border-left: none; border-top: 1px solid rgba(56,189,248,.15); }
-    #canvasWrap { order: 1; height: 48%; }
-    #legend { display: none; }
+  :root { --bg:#0b1220; --panel:rgba(15,23,42,.93); --accent:#38bdf8; --green:#22c55e; --red:#ef4444; --yellow:#facc15; --text:#e2e8f0; --muted:#94a3b8; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; overflow:hidden; font-family:'Segoe UI', system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  #bgLayer { position:fixed; inset:0; z-index:0; background:radial-gradient(1200px 800px at 20% 10%, #1e3a8a 0%, #0b1220 55%, #020617 100%); background-size:cover; background-position:center; transition:background-image .4s ease, filter .3s ease; }
+  #bgLayer::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(2,6,23,.25), rgba(2,6,23,.7)); }
+  #cover { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; overflow-y:auto; }
+  .cover-card { width:100%; max-width:440px; background:rgba(15,23,42,.72); backdrop-filter:blur(14px); border:1px solid rgba(56,189,248,.25); border-radius:24px; padding:24px; box-shadow:0 20px 60px rgba(0,0,0,.55); }
+  .smiley-wrap { display:flex; justify-content:center; margin-bottom:10px; }
+  .smiley { width:96px; height:96px; animation:floaty 2.8s ease-in-out infinite; filter:drop-shadow(0 10px 18px rgba(250,204,21,.35)); }
+  @keyframes floaty { 0%,100%{transform:translateY(0) rotate(-3deg);} 50%{transform:translateY(-8px) rotate(3deg);} }
+  .logo { font-size:30px; font-weight:800; letter-spacing:2px; text-align:center; background:linear-gradient(90deg,#38bdf8,#a78bfa,#22c55e); -webkit-background-clip:text; background-clip:text; color:transparent; margin:0 0 4px; }
+  .slogan { text-align:center; font-size:12px; color:var(--muted); margin:0 0 18px; letter-spacing:1px; }
+  .cover-actions { display:flex; flex-direction:column; gap:9px; }
+  button { border:none; border-radius:12px; cursor:pointer; font-family:inherit; transition:transform .08s ease, background .2s ease, box-shadow .2s ease; }
+  button:active { transform:scale(.97); }
+  .big-btn { min-height:50px; font-size:15px; font-weight:700; color:#052e16; background:linear-gradient(135deg,#4ade80,#22c55e); box-shadow:0 8px 24px rgba(34,197,94,.35); }
+  .ghost-btn { min-height:40px; font-size:13px; color:var(--text); background:rgba(51,65,85,.7); border:1px solid rgba(148,163,184,.25); }
+  .ghost-btn.active { background:rgba(56,189,248,.2); border-color:var(--accent); color:var(--accent); }
+  .saved-list { margin-top:16px; display:flex; flex-direction:column; gap:8px; }
+  .saved-list h2 { font-size:11px; text-transform:uppercase; letter-spacing:1.5px; color:var(--muted); margin:0 0 4px; }
+  .saved-item { display:flex; gap:8px; align-items:center; padding:9px; background:rgba(30,41,59,.75); border:1px solid rgba(71,85,105,.5); border-radius:14px; }
+  .saved-item .name { font-size:13px; font-weight:600; }
+  .saved-item .meta { font-size:10px; color:var(--muted); }
+  .saved-item .grow { flex:1; min-width:0; }
+  .saved-item button { padding:7px 10px; font-size:11px; flex:none; border-radius:9px; }
+  .open-btn { background:var(--accent); color:#0b1220; font-weight:700; }
+  .del-btn { background:var(--red); color:#fff; }
+  #app { position:relative; z-index:10; display:none; height:100%; }
+  #app.show { display:flex; }
+  #canvasWrap { flex:1; position:relative; touch-action:none; }
+  canvas { display:block; width:100%; height:100%; }
+  #panel { width:350px; background:var(--panel); backdrop-filter:blur(12px); color:var(--text); padding:12px; display:flex; flex-direction:column; gap:8px; overflow-y:auto; border-left:1px solid rgba(56,189,248,.15); }
+  #panel h1 { font-size:15px; margin:0; color:var(--accent); }
+  #panel p { font-size:11px; margin:0; color:var(--muted); }
+  .row { display:flex; gap:6px; flex-wrap:wrap; }
+  #panel button { flex:1; min-height:38px; padding:6px; background:rgba(51,65,85,.85); color:var(--text); font-size:12px; }
+  #panel button.active { background:var(--accent); color:#0b1220; font-weight:700; }
+  #panel button.primary { background:linear-gradient(135deg,#4ade80,#22c55e); color:#052e16; font-weight:700; }
+  #panel button.danger { background:var(--red); color:#fff; }
+  #panel button.small { min-height:32px; font-size:11px; }
+  label { font-size:11px; color:var(--muted); display:block; margin:0 0 3px 2px; }
+  #msg { font-size:12px; color:var(--yellow); min-height:16px; }
+  .part-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .part-btn { flex:none !important; min-height:54px !important; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:10px !important; background:rgba(30,41,59,.85) !important; border:1px solid rgba(71,85,105,.5) !important; }
+  .part-btn.active { background:rgba(56,189,248,.25) !important; border-color:var(--accent) !important; }
+  .part-btn .ico { font-size:18px; line-height:1; }
+  #legend { position:absolute; left:10px; bottom:10px; font-size:11px; color:#cbd5e1; background:rgba(2,6,23,.65); padding:8px 10px; border-radius:12px; line-height:1.5; border:1px solid rgba(56,189,248,.15); pointer-events:none; }
+  #hud { position:absolute; left:10px; top:10px; font-size:12px; color:#cbd5e1; background:rgba(2,6,23,.65); padding:8px 12px; border-radius:12px; border:1px solid rgba(56,189,248,.15); }
+  #hud b { color:var(--accent); }
+  #verdict { position:absolute; right:10px; top:10px; z-index:6; background:rgba(2,6,23,.85); border-radius:14px; padding:12px 16px; font-size:13px; font-weight:700; border:1px solid rgba(56,189,248,.25); max-width:300px; display:none; line-height:1.5; }
+  #verdict.ok { border-color:var(--green); color:#4ade80; }
+  #verdict.bad { border-color:var(--red); color:#f87171; }
+  #verdict small { display:block; font-weight:400; font-size:11px; color:var(--muted); margin-top:6px; }
+  @keyframes shake { 0%,100%{transform:translate(0,0);} 25%{transform:translate(-4px,2px);} 50%{transform:translate(4px,-2px);} 75%{transform:translate(-2px,-3px);} }
+  #canvasWrap.shake { animation:shake .4s ease; }
+  @media (max-width:768px) {
+    #app.show { flex-direction:column; }
+    #panel { width:100%; height:54%; order:2; border-left:none; border-top:1px solid rgba(56,189,248,.15); }
+    #canvasWrap { order:1; height:46%; }
+    #legend { display:none; }
   }
 </style>
 </head>
 <body>
-
 <div id="bgLayer"></div>
-
 <div id="cover">
   <div class="cover-card">
     <div class="smiley-wrap">
       <svg class="smiley" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <radialGradient id="ballGrad" cx="35%" cy="30%" r="75%">
-            <stop offset="0%" stop-color="#fff59d"/><stop offset="45%" stop-color="#fde047"/><stop offset="100%" stop-color="#eab308"/>
-          </radialGradient>
-          <radialGradient id="cheekGrad" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#fb923c" stop-opacity=".55"/><stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
-          </radialGradient>
+          <radialGradient id="ballGrad" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#fff59d"/><stop offset="45%" stop-color="#fde047"/><stop offset="100%" stop-color="#eab308"/></radialGradient>
+          <radialGradient id="cheekGrad" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fb923c" stop-opacity=".55"/><stop offset="100%" stop-color="#fb923c" stop-opacity="0"/></radialGradient>
         </defs>
         <circle cx="60" cy="62" r="50" fill="url(#ballGrad)" stroke="#ca8a04" stroke-width="4"/>
         <ellipse cx="42" cy="38" rx="16" ry="10" fill="#fff" opacity=".45" transform="rotate(-25 42 38)"/>
@@ -108,8 +87,8 @@
         <path d="M52 83 Q60 92 68 83" fill="#f87171" opacity=".85"/>
       </svg>
     </div>
-    <h1 class="logo">ARCHIMATH HOUSE</h1>
-    <p class="slogan">СТРОЙ ДОМИК · ПРОВЕРЬ УСТОЙЧИВОСТЬ</p>
+    <h1 class="logo">ARCHIMATH HOUSE 3D</h1>
+    <p class="slogan">СТРОЙ ДОМ · РАССЧИТАЙ НАГРУЗКУ · ПРОВЕРЬ УСТОЙЧИВОСТЬ</p>
     <div class="cover-actions">
       <button id="newProject" class="big-btn">🏠 Строить новый дом</button>
       <button id="demoProject" class="ghost-btn">🚀 Загрузить пример домика</button>
@@ -120,12 +99,11 @@
     <div class="saved-list" id="savedList"></div>
   </div>
 </div>
-
 <div id="app">
   <div id="canvasWrap">
     <div id="hud">Деталей: <b id="hudNodes">0</b></div>
     <div id="verdict"></div>
-    <div id="legend">Тащите мышью/пальцем — вращение камеры · Колесо — зум<br>Клик по земле — поставить выбранную деталь</div>
+    <div id="legend">Тащите мышью/пальцем — вращение · Колесо — зум<br>Клик по земле — поставить деталь</div>
   </div>
   <div id="panel">
     <div class="row">
@@ -134,7 +112,6 @@
     </div>
     <h1>Детали домика</h1>
     <p>Выберите деталь и кликните по земле.</p>
-
     <div class="part-grid" id="partGrid">
       <button class="part-btn active" data-part="foundation"><span class="ico">🧱</span>Фундамент</button>
       <button class="part-btn" data-part="wall"><span class="ico">🧱</span>Стена</button>
@@ -151,9 +128,8 @@
       <button class="part-btn" data-part="balcony"><span class="ico">🪜</span>Балкон</button>
       <button class="part-btn" data-part="delete"><span class="ico">🗑</span>Удалить</button>
     </div>
-
     <div class="row" style="margin-top:6px">
-      <button id="checkBtn" class="primary">🔍 Проверить устойчивость</button>
+      <button id="checkBtn" class="primary">🔍 Рассчитать нагрузку</button>
       <button id="clear" class="danger">Очистить</button>
     </div>
     <div class="row">
@@ -183,8 +159,7 @@ const verdictEl = document.getElementById('verdict');
 
 let lowGraphics = localStorage.getItem('archimath_lowgfx') === '1';
 let currentPart = 'foundation';
-let isShakng = false;
-let sky, sun, hemi;
+let isShaking = false;
 
 // ---------------- фон ----------------
 function loadBgImage() {
@@ -203,10 +178,10 @@ document.getElementById('bgFile').onchange = (e) => {
 // ---------------- сцена ----------------
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 30, 70);
+scene.fog = new THREE.Fog(0x87ceeb, 35, 90);
 
 const camera = new THREE.PerspectiveCamera(55, canvasWrap.clientWidth / canvasWrap.clientHeight, 0.1, 1000);
-camera.position.set(14, 12, 18);
+camera.position.set(16, 13, 20);
 
 const renderer = new THREE.WebGLRenderer({ antialias: !lowGraphics, powerPreference: lowGraphics ? 'low-power' : 'high-performance' });
 renderer.setSize(canvasWrap.clientWidth, canvasWrap.clientHeight);
@@ -214,7 +189,7 @@ renderer.shadowMap.enabled = !lowGraphics;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
+renderer.toneMappingExposure = 1.05;
 canvasWrap.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -223,108 +198,98 @@ controls.dampingFactor = 0.08;
 controls.target.set(0, 2, 0);
 controls.maxPolarAngle = Math.PI / 2.05;
 
-// свет
-hemi = new THREE.HemisphereLight(0xbfe3ff, 0x3b2f2f, 0.7);
-scene.add(hemi);
-sun = new THREE.DirectionalLight(0xfff2cc, 2.2);
-sun.position.set(15, 25, 10);
+scene.add(new THREE.HemisphereLight(0xbfe3ff, 0x3b2f2f, 0.75));
+const sun = new THREE.DirectionalLight(0xfff2cc, 2.2);
+sun.position.set(18, 30, 12);
 if (!lowGraphics) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = -20; sun.shadow.camera.right = 20;
-  sun.shadow.camera.top = 20; sun.shadow.camera.bottom = -20;
-  sun.shadow.camera.near = 1; sun.shadow.camera.far = 60;
-  sun.shadow.bias = -0.0005;
+  sun.shadow.camera.left = -24; sun.shadow.camera.right = 24;
+  sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24;
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 80;
+  sun.shadow.bias = -0.0004;
 }
 scene.add(sun);
 
-// ---------------- процедурные текстуры ----------------
-function makeCanvasTexture(drawFn, size = 256) {
+// ---------------- текстуры ----------------
+function makeCanvasTexture(drawFn, size = 512) {
   const c = document.createElement('canvas'); c.width = c.height = size;
   const ctx = c.getContext('2d');
   drawFn(ctx, size);
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = lowGraphics ? 1 : 8;
   return tex;
 }
-
-// кирпич
 const brickTex = makeCanvasTexture((ctx, s) => {
   ctx.fillStyle = '#8b4513'; ctx.fillRect(0, 0, s, s);
-  const bw = s / 4, bh = s / 8;
-  for (let y = 0; y < 8; y++) {
-    for (let x = -1; x < 5; x++) {
-      const ox = (y % 2) * bw / 2;
-      ctx.fillStyle = `hsl(${15 + Math.random() * 10}, 50%, ${35 + Math.random() * 15}%)`;
-      ctx.fillRect(x * bw + ox + 2, y * bh + 2, bw - 4, bh - 4);
-    }
+  const bw = s / 4, bh = s / 10;
+  for (let y = 0; y < 10; y++) for (let x = -1; x < 5; x++) {
+    const ox = (y % 2) * bw / 2;
+    ctx.fillStyle = `hsl(${12 + Math.random() * 12}, 52%, ${32 + Math.random() * 16}%)`;
+    ctx.fillRect(x * bw + ox + 2, y * bh + 2, bw - 4, bh - 4);
+    ctx.fillStyle = 'rgba(255,255,255,0.05)';
+    ctx.fillRect(x * bw + ox + 2, y * bh + 2, bw - 4, 2);
   }
 });
 brickTex.repeat.set(2, 2);
 
-// дерево
 const woodTex = makeCanvasTexture((ctx, s) => {
   ctx.fillStyle = '#8b5a2b'; ctx.fillRect(0, 0, s, s);
-  for (let i = 0; i < 40; i++) {
-    ctx.strokeStyle = `rgba(60,30,10,${0.1 + Math.random() * 0.2})`;
+  for (let i = 0; i < 80; i++) {
+    ctx.strokeStyle = `rgba(60,30,10,${0.08 + Math.random() * 0.22})`;
     ctx.lineWidth = 1 + Math.random() * 3;
     ctx.beginPath();
     const y = Math.random() * s;
     ctx.moveTo(0, y);
-    ctx.bezierCurveTo(s/3, y + Math.random()*10 - 5, 2*s/3, y + Math.random()*10 - 5, s, y);
+    ctx.bezierCurveTo(s/3, y + Math.random()*12 - 6, 2*s/3, y + Math.random()*12 - 6, s, y);
     ctx.stroke();
   }
 });
 woodTex.repeat.set(2, 2);
 
-// трава
 const grassTex = makeCanvasTexture((ctx, s) => {
   ctx.fillStyle = '#3a7d44'; ctx.fillRect(0, 0, s, s);
-  for (let i = 0; i < 4000; i++) {
-    ctx.fillStyle = `hsl(${90 + Math.random() * 40}, ${40 + Math.random() * 30}%, ${20 + Math.random() * 25}%)`;
+  for (let i = 0; i < 7000; i++) {
+    ctx.fillStyle = `hsl(${85 + Math.random() * 45}, ${40 + Math.random() * 30}%, ${18 + Math.random() * 28}%)`;
     ctx.fillRect(Math.random() * s, Math.random() * s, 2, 3);
   }
 });
-grassTex.repeat.set(10, 10);
+grassTex.repeat.set(12, 12);
 
-// черепица
 const roofTex = makeCanvasTexture((ctx, s) => {
   ctx.fillStyle = '#8b1a1a'; ctx.fillRect(0, 0, s, s);
-  const tw = s / 8, th = s / 6;
-  for (let y = 0; y < 6; y++) {
-    for (let x = -1; x < 9; x++) {
-      const ox = (y % 2) * tw / 2;
-      ctx.fillStyle = `hsl(${5 + Math.random() * 10}, 60%, ${28 + Math.random() * 12}%)`;
-      ctx.beginPath();
-      ctx.roundRect(x * tw + ox + 1, y * th + 1, tw - 2, th - 2, 6);
-      ctx.fill();
-    }
+  const tw = s / 8, th = s / 7;
+  for (let y = 0; y < 7; y++) for (let x = -1; x < 9; x++) {
+    const ox = (y % 2) * tw / 2;
+    ctx.fillStyle = `hsl(${4 + Math.random() * 10}, 62%, ${26 + Math.random() * 14}%)`;
+    ctx.beginPath();
+    ctx.roundRect(x * tw + ox + 1, y * th + 1, tw - 2, th - 2, 8);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillRect(x * tw + ox + 2, y * th + 2, tw - 4, 2);
   }
 });
 roofTex.repeat.set(3, 3);
 
 // ---------------- земля ----------------
-const groundGeo = new THREE.CircleGeometry(40, lowGraphics ? 24 : 64);
-const groundMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1 });
-const ground = new THREE.Mesh(groundGeo, groundMat);
+const groundGeo = new THREE.CircleGeometry(45, lowGraphics ? 24 : 96);
+const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1 }));
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = !lowGraphics;
 scene.add(ground);
 
-// дорожка
-const pathMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 1 });
-const path = new THREE.Mesh(new THREE.PlaneGeometry(2, 20), pathMat);
+const path = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 24), new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 1 }));
 path.rotation.x = -Math.PI / 2;
-path.position.set(0, 0.01, 12);
+path.position.set(0, 0.012, 14);
 path.receiveShadow = !lowGraphics;
 scene.add(path);
 
-// сетка (едва заметная)
-const grid = new THREE.GridHelper(40, 40, 0xffffff, 0xffffff);
+const grid = new THREE.GridHelper(45, 45, 0xffffff, 0xffffff);
 grid.position.y = 0.02;
 grid.material.transparent = true;
-grid.material.opacity = 0.08;
+grid.material.opacity = 0.07;
 scene.add(grid);
 
 // ---------------- детали ----------------
@@ -332,123 +297,86 @@ let parts = [];
 const structureGroup = new THREE.Group();
 scene.add(structureGroup);
 
+// Плотность (кг/м³) и прочность (кПа) для расчёта
 const PART_INFO = {
-  foundation: { w: 2, h: 0.6, d: 2, yOffset: 0.3, structural: true, tex: brickTex, color: 0x888888 },
-  wall:       { w: 2, h: 1.8, d: 0.3, yOffset: 0.9, structural: true, tex: brickTex, color: 0xffffff },
-  floor:      { w: 2, h: 0.25, d: 2, yOffset: 0.125, structural: true, tex: woodTex, color: 0xffffff },
-  roof:       { w: 2.6, h: 1.4, d: 2.6, yOffset: 0.7, structural: true, tex: roofTex, color: 0xffffff },
-  door:       { w: 0.8, h: 1.4, d: 0.15, yOffset: 0.7, structural: false, tex: woodTex, color: 0x5c3317 },
-  window:     { w: 0.7, h: 0.7, d: 0.12, yOffset: 0.35, structural: false, color: 0x38bdf8 },
-  chimney:    { w: 0.5, h: 1.2, d: 0.5, yOffset: 0.6, structural: false, tex: brickTex, color: 0xffffff },
-  column:     { w: 0.35, h: 2, d: 0.35, yOffset: 1, structural: true, color: 0xe5e7eb },
-  fence:      { w: 1.6, h: 0.8, d: 0.12, yOffset: 0.4, structural: false, tex: woodTex, color: 0xffffff },
-  tree:       { w: 0.9, h: 2.2, d: 0.9, yOffset: 1.1, structural: false, color: 0x166534 },
-  lamp:       { w: 0.25, h: 2, d: 0.25, yOffset: 1, structural: false, color: 0xfacc15 },
-  flower:     { w: 1, h: 0.35, d: 1, yOffset: 0.18, structural: false, color: 0xf472b6 },
-  balcony:    { w: 2, h: 0.3, d: 1, yOffset: 0.15, structural: true, tex: woodTex, color: 0xffffff },
+  foundation: { w:2, h:0.6, d:2, yOffset:0.3, structural:true, tex:brickTex, color:0xffffff, density:2400, strength:2500, weight:1.0 },
+  wall:       { w:2, h:1.8, d:0.3, yOffset:0.9, structural:true, tex:brickTex, color:0xffffff, density:1800, strength:1800, weight:1.6 },
+  floor:      { w:2, h:0.25, d:2, yOffset:0.125, structural:true, tex:woodTex, color:0xffffff, density:600, strength:1200, weight:0.8 },
+  roof:       { w:2.6, h:1.4, d:2.6, yOffset:0.7, structural:true, tex:roofTex, color:0xffffff, density:1500, strength:2000, weight:2.0 },
+  door:       { w:0.8, h:1.4, d:0.15, yOffset:0.7, structural:false, tex:woodTex, color:0x5c3317, density:500, strength:500, weight:0.3 },
+  window:     { w:0.7, h:0.7, d:0.12, yOffset:0.35, structural:false, color:0x7dd3fc, density:2500, strength:600, weight:0.25 },
+  chimney:    { w:0.5, h:1.2, d:0.5, yOffset:0.6, structural:false, tex:brickTex, color:0xffffff, density:2000, strength:1500, weight:0.9 },
+  column:     { w:0.35, h:2, d:0.35, yOffset:1, structural:true, color:0xe5e7eb, density:2400, strength:3500, weight:1.1 },
+  fence:      { w:1.6, h:0.8, d:0.12, yOffset:0.4, structural:false, tex:woodTex, color:0xffffff, density:600, strength:400, weight:0.2 },
+  tree:       { w:0.9, h:2.2, d:0.9, yOffset:1.1, structural:false, color:0x166534, density:700, strength:200, weight:1.0 },
+  lamp:       { w:0.25, h:2, d:0.25, yOffset:1, structural:false, color:0xfacc15, density:800, strength:300, weight:0.5 },
+  flower:     { w:1, h:0.35, d:1, yOffset:0.18, structural:false, color:0xf472b6, density:400, strength:100, weight:0.1 },
+  balcony:    { w:2, h:0.3, d:1, yOffset:0.15, structural:true, tex:woodTex, color:0xffffff, density:700, strength:1500, weight:0.9 },
 };
 
 function makeMesh(type, pos) {
   const info = PART_INFO[type];
-  const seg = lowGraphics ? 6 : 16;
+  const seg = lowGraphics ? 8 : 24;
   let mesh;
-
-  const matProps = { roughness: 0.75, metalness: 0.05 };
+  const matProps = { roughness: 0.7, metalness: 0.05 };
   if (info.tex && !lowGraphics) { matProps.map = info.tex; matProps.color = 0xffffff; }
   else { matProps.color = info.color; }
 
   if (type === 'roof') {
     const geo = new THREE.ConeGeometry(info.w / 1.4, info.h, 4);
     geo.rotateY(Math.PI / 4);
-    const mat = new THREE.MeshStandardMaterial(matProps);
-    mesh = new THREE.Mesh(geo, mat);
+    mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(matProps));
     mesh.position.set(pos.x, pos.y + info.yOffset, pos.z);
   } else if (type === 'tree') {
     const group = new THREE.Group();
-    const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.12, 0.16, 1.2, seg),
-      new THREE.MeshStandardMaterial({ color: 0x4b2e1a, roughness: 1 })
-    );
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 1.2, seg), new THREE.MeshStandardMaterial({ color: 0x4b2e1a, roughness: 1 }));
     trunk.position.y = 0.6;
-    const crown = new THREE.Mesh(
-      new THREE.ConeGeometry(0.55, 1.6, seg),
-      new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 1 })
-    );
-    crown.position.y = 1.6;
+    const crown = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.7, seg), new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 1 }));
+    crown.position.y = 1.65;
     group.add(trunk, crown);
     group.position.set(pos.x, pos.y, pos.z);
     mesh = group;
   } else if (type === 'lamp') {
     const group = new THREE.Group();
-    const pole = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.06, 0.08, info.h, seg),
-      new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.5, metalness: 0.6 })
-    );
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, info.h, seg), new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.5, metalness: 0.6 }));
     pole.position.y = info.h / 2;
-    const bulb = new THREE.Mesh(
-      new THREE.SphereGeometry(0.24, seg, seg),
-      new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 1.2, roughness: 0.3 })
-    );
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.26, seg, seg), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 1.2, roughness: 0.3 }));
     bulb.position.y = info.h + 0.1;
     group.add(pole, bulb);
     group.position.set(pos.x, pos.y, pos.z);
     mesh = group;
   } else if (type === 'flower') {
     const group = new THREE.Group();
-    const base = new THREE.Mesh(
-      new THREE.CylinderGeometry(info.w / 2, info.w / 2, 0.2, seg),
-      new THREE.MeshStandardMaterial({ color: 0x5c3317, roughness: 1 })
-    );
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(info.w / 2, info.w / 2, 0.2, seg), new THREE.MeshStandardMaterial({ color: 0x5c3317, roughness: 1 }));
     base.position.y = 0.1;
-    const bush = new THREE.Mesh(
-      new THREE.SphereGeometry(0.35, seg, seg),
-      new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 1 })
-    );
-    bush.position.y = 0.35;
-    const bloom = new THREE.Mesh(
-      new THREE.SphereGeometry(0.18, seg, seg),
-      new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.7 })
-    );
-    bloom.position.set(0.15, 0.55, 0.1);
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(0.36, seg, seg), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 1 }));
+    bush.position.y = 0.36;
+    const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.2, seg, seg), new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.7 }));
+    bloom.position.set(0.16, 0.58, 0.1);
     group.add(base, bush, bloom);
     group.position.set(pos.x, pos.y, pos.z);
     mesh = group;
   } else if (type === 'window') {
-    // рама + стекло
     const group = new THREE.Group();
-    const frame = new THREE.Mesh(
-      new THREE.BoxGeometry(info.w + 0.12, info.h + 0.12, 0.1),
-      new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.6 })
-    );
-    const glass = new THREE.Mesh(
-      new THREE.BoxGeometry(info.w, info.h, 0.12),
-      new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.1, metalness: 0.1, transparent: !lowGraphics, opacity: 0.8 })
-    );
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(info.w + 0.14, info.h + 0.14, 0.12), new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.6 }));
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(info.w, info.h, 0.14), new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.1, metalness: 0.1, transparent: !lowGraphics, opacity: 0.8 }));
     group.add(frame, glass);
     group.position.set(pos.x, pos.y + info.yOffset, pos.z);
     mesh = group;
   } else if (type === 'door') {
     const group = new THREE.Group();
-    const slab = new THREE.Mesh(
-      new THREE.BoxGeometry(info.w, info.h, info.d),
-      new THREE.MeshStandardMaterial(matProps)
-    );
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(info.w, info.h, info.d), new THREE.MeshStandardMaterial(matProps));
     slab.position.y = info.h / 2;
-    const knob = new THREE.Mesh(
-      new THREE.SphereGeometry(0.06, seg, seg),
-      new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.8, roughness: 0.3 })
-    );
-    knob.position.set(info.w / 2 - 0.12, info.h / 2, 0.1);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.065, seg, seg), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.8, roughness: 0.3 }));
+    knob.position.set(info.w / 2 - 0.13, info.h / 2, 0.11);
     group.add(slab, knob);
     group.position.set(pos.x, pos.y, pos.z);
     mesh = group;
   } else {
     const geo = new THREE.BoxGeometry(info.w, info.h, info.d);
-    const mat = new THREE.MeshStandardMaterial(matProps);
-    mesh = new THREE.Mesh(geo, mat);
+    mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(matProps));
     mesh.position.set(pos.x, pos.y + info.yOffset, pos.z);
   }
-
   mesh.traverse(o => { if (o.isMesh && !lowGraphics) { o.castShadow = true; o.receiveShadow = true; } });
   mesh.userData.partType = type;
   structureGroup.add(mesh);
@@ -504,7 +432,6 @@ function clearAll() {
   updateHud();
   verdictEl.style.display = 'none';
 }
-
 function updateHud() { document.getElementById('hudNodes').textContent = parts.length; }
 
 // ---------------- рейкаст ----------------
@@ -536,41 +463,104 @@ document.querySelectorAll('.part-btn').forEach(btn => {
   };
 });
 
-// ---------------- проверка устойчивости ----------------
+// ---------------- расчёт нагрузки и устойчивости ----------------
 function checkStability() {
   verdictEl.style.display = 'none';
-  if (parts.length < 2) { showVerdict(false, 'Слишком мало деталей', 'Постройте хотя бы фундамент и стены.'); return; }
-  const structural = parts.filter(p => p.structural);
-  if (structural.length < 2) { showVerdict(false, 'Нет несущих деталей', 'Добавьте стены/фундамент.'); return; }
+  if (parts.length < 2) { showVerdict(false, 'Слишком мало деталей', 'Постройте фундамент, стены и крышу.'); return; }
 
-  let cx = 0, cz = 0, totalWeight = 0;
-  structural.forEach(p => {
-    const w = PART_INFO[p.type].w * PART_INFO[p.type].h;
-    cx += p.pos.x * w; cz += p.pos.z * w; totalWeight += w;
+  // 1) общий вес
+  let totalWeight = 0; // условные кН
+  parts.forEach(p => { totalWeight += PART_INFO[p.type].weight * 10; });
+
+  // 2) центр тяжести по всем деталям
+  let cx = 0, cz = 0, cy = 0, sumW = 0;
+  parts.forEach(p => {
+    const info = PART_INFO[p.type];
+    const w = info.weight;
+    cx += p.pos.x * w;
+    cy += (p.pos.y + info.h / 2) * w;
+    cz += p.pos.z * w;
+    sumW += w;
   });
-  cx /= totalWeight; cz /= totalWeight;
+  cx /= sumW; cy /= sumW; cz /= sumW;
 
+  // 3) опорная площадь (фундаменты)
   const foundations = parts.filter(p => p.type === 'foundation');
-  if (!foundations.length) { showVerdict(false, 'Нет фундамента', 'Дом без фундамента неустойчив.'); return; }
+  if (!foundations.length) { showVerdict(false, 'Нет фундамента', 'Без фундамента дом неустойчив.'); return; }
 
-  let inside = false;
-  foundations.forEach(f => { if (Math.abs(cx - f.pos.x) < 1.2 && Math.abs(cz - f.pos.z) < 1.2) inside = true; });
-  if (!inside) { showVerdict(false, 'Дом перевернётся ⚠', 'Центр тяжести вне фундамента.'); shakeScene(); return; }
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  foundations.forEach(f => {
+    minX = Math.min(minX, f.pos.x - 1); maxX = Math.max(maxX, f.pos.x + 1);
+    minZ = Math.min(minZ, f.pos.z - 1); maxZ = Math.max(maxZ, f.pos.z + 1);
+  });
 
+  // 4) проверка опрокидывания: центр тяжести над опорной площадью
+  if (cx < minX || cx > maxX || cz < minZ || cz > maxZ) {
+    showVerdict(false, 'Дом опрокинется ⚠', `Центр тяжести (${cx.toFixed(1)}, ${cz.toFixed(1)}) вне фундамента [${minX}..${maxX}]×[${minZ}..${maxZ}].`);
+    shakeScene();
+    return;
+  }
+
+  // 5) проверка давления на грунт
+  const supportArea = foundations.length * 4; // м²
+  const pressure = totalWeight / supportArea; // кПа
+  const soilLimit = 250; // кПа
+  if (pressure > soilLimit) {
+    showVerdict(false, 'Грунт не выдержит ⚠', `Давление ${pressure.toFixed(0)} кПа > ${soilLimit} кПа. Увеличьте фундамент.`);
+    shakeScene();
+    return;
+  }
+
+  // 6) проверка перегруза несущих по высоте (простая модель)
+  let overloaded = false;
+  const loadPerLevel = {};
+  parts.forEach(p => {
+    const key = Math.round(p.pos.y * 2) / 2;
+    loadPerLevel[key] = (loadPerLevel[key] || 0) + PART_INFO[p.type].weight * 10;
+  });
+  Object.entries(loadPerLevel).forEach(([y, load]) => {
+    if (load > 120 && Number(y) > 0) overloaded = true;
+  });
+  if (overloaded) {
+    showVerdict(false, 'Перегрузка этажа ⚠', 'Слишком много деталей на одном уровне. Добавьте колонны или разгрузите этаж.');
+    shakeScene();
+    return;
+  }
+
+  // 7) проверка высоты и колонн
   const maxY = Math.max(...parts.map(p => p.pos.y + PART_INFO[p.type].h));
   const columns = parts.filter(p => p.type === 'column').length;
-  if (maxY > 6 && columns < 2) { showVerdict(false, 'Слишком высоко ⚠', 'Нужны колонны.'); shakeScene(); return; }
+  if (maxY > 6 && columns < 2) {
+    showVerdict(false, 'Слишком высоко ⚠', 'Для высоты > 6 м нужны минимум 2 колонны.');
+    shakeScene();
+    return;
+  }
 
+  // 8) проверка «висящих» стен
   let floatingWalls = 0;
   parts.forEach(p => {
     if (p.type === 'wall' && p.pos.y > 0.1) {
-      const hasSupport = parts.some(o => o !== p && Math.abs(o.pos.x - p.pos.x) < 1 && Math.abs(o.pos.z - p.pos.z) < 1 && Math.abs((o.pos.y + PART_INFO[o.type].h) - p.pos.y) < 0.3);
+      const hasSupport = parts.some(o => o !== p &&
+        Math.abs(o.pos.x - p.pos.x) < 1 && Math.abs(o.pos.z - p.pos.z) < 1 &&
+        Math.abs((o.pos.y + PART_INFO[o.type].h) - p.pos.y) < 0.35);
       if (!hasSupport) floatingWalls++;
     }
   });
-  if (floatingWalls > 0) { showVerdict(false, 'Висящие стены ⚠', 'Некоторые стены не опираются.'); shakeScene(); return; }
+  if (floatingWalls > 0) {
+    showVerdict(false, 'Висящие стены ⚠', 'Некоторые стены не опираются на перекрытие/фундамент.');
+    shakeScene();
+    return;
+  }
 
-  showVerdict(true, 'Дом устойчив ✓', `Центр тяжести над опорой. Деталей: ${parts.length}, несущих: ${structural.length}.`);
+  // 9) итог
+  const margin = Math.min(
+    (cx - minX), (maxX - cx),
+    (cz - minZ), (maxZ - cz)
+  );
+  showVerdict(true, 'Дом устойчив ✓',
+    `Вес: ${totalWeight.toFixed(0)} кН · Давление: ${pressure.toFixed(0)} кПа<br>
+     Центр тяжести: (${cx.toFixed(1)}, ${cz.toFixed(1)}) · Запас: ${margin.toFixed(1)} м<br>
+     Деталей: ${parts.length}, несущих: ${parts.filter(p => p.structural).length}`);
 }
 
 function showVerdict(ok, title, details) {
@@ -625,7 +615,6 @@ function deserialize(data) {
   });
   updateHud();
 }
-
 document.getElementById('save').onclick = () => {
   const name = prompt('Название домика:', 'Мой домик');
   if (name === null) return;
@@ -688,7 +677,6 @@ function resize() {
   camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
 }
 window.addEventListener('resize', resize);
-
 function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
 
 renderSavedList(); loadBgImage(); applyGraphics(); resize(); animate();
